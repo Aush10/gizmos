@@ -48,3 +48,4 @@ button.icon { border: 0; background: none; cursor: pointer; color: var(--muted);
 .rule-form .name-row { gap: 6px; justify-content: flex-start; }
 .rule-form .name-row code { flex: 1; }
 .menu-item:focus { outline: none; background: var(--accent-soft); }
+.pin-button { margin-left: auto; }

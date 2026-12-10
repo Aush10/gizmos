@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "What the Gizmo window may do: its own file commands, window state and pinning.",
+  "windows": ["main"],
+  "permissions": ["core:default", "window-state:default"]
+}

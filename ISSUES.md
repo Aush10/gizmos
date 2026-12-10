@@ -30,6 +30,10 @@ Format: `#N [area] title` then a line on why it matters. Closed issues move to t
   still works; showing the formatted text would look nicer.
 - **#18 [app] Inserted references aren't colour-highlighted** in the grid like Sheets does. Nice to have.
 - **#19 [app] Right-click menu has no keyboard shortcut** (Shift+F10 / the menu key). Accessibility.
+- **#20 [desktop] Hotkey, pin and remembered window position are untested on Windows.** Needs a manual run of the
+  installer. Also: Ctrl+Alt+G may clash with another app; make it configurable if so.
+- **#21 [desktop] No auto-update.** Tauri has an updater plugin; needs signing keys and a release feed.
+- **#22 [desktop] Windows installer is unsigned**, so SmartScreen will warn on first run ("More info → Run anyway").
 
 ## Closed
 

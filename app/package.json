@@ -10,11 +10,16 @@
     "smoke": "node tools/build.ts && node --test \"test/smoke/*.test.ts\"",
     "typecheck": "tsc --noEmit"
   },
-  "engines": { "node": ">=22.18" },
+  "engines": {
+    "node": ">=22.18"
+  },
   "devDependencies": {
     "@types/node": "^22.10.0",
     "esbuild": "^0.28.0",
     "playwright-core": "^1.50.0",
     "typescript": "^5.7.0"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.13.0"
   }
 }
