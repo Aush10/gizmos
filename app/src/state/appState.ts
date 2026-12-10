@@ -111,6 +111,7 @@ export class AppState {
         return;
       case "recalc": this.wb.recalculate(); this.changed(); return;
       case "dismissMessage": this.message = null; return;
+      case "showMessage": this.message = { kind: a.kind, text: a.text }; return;
       case "defineName":
       case "removeName":
       case "defineFunction":

@@ -25,6 +25,11 @@ Format: `#N [area] title` then a line on why it matters. Closed issues move to t
   Sheets commits and moves in that case. Needs an "edit started by typing" flag.
 - **#12 [app] Column widths are fixed at 80px.** Resizable columns (drag the header edge), saved per workspace.
 - **#13 [app] No visible marker for copied cells** (Sheets shows marching ants).
+- **#14 [app] Named ranges and functions can't be edited in place**, only removed and re-added.
+  (The state already supports `oldName` for renames; the panel needs an edit button.)
+- **#15 [app] Library changes are saved even if the workspace isn't**, and there's no undo for library edits.
+  Probably fine (the library is meant to be global), but worth a confirm on delete.
+- **#16 [app] Workspace order is alphabetical.** Tabs in the order you made them, or drag to reorder, would feel nicer.
 
 ## Closed
 

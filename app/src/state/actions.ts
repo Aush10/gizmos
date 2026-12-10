@@ -22,4 +22,5 @@ export type Action =
   | { type: "resize"; rows: number; cols: number }
   | { type: "recalc" }
   | { type: "dismissMessage" }
+  | { type: "showMessage"; kind: "error" | "info"; text: string }
   | NameAction;

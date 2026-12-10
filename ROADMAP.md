@@ -51,6 +51,7 @@ Goal: a real grid you can click and type in, running in a browser, built from sm
 - Autofill drag handle, copy/paste, undo/redo keys, checkboxes, dropdowns, conditional colours, number formats.
   (Fill handle, clipboard, undo keys, checkbox clicks and dropdown lists already landed in cycle 4.)
 - A cell menu (right-click) to set number format, make checkboxes, add dropdowns and colour rules.
+- Issues #10 (click a cell to insert its reference while typing a formula) and #11 (arrows commit an edit that began by typing).
 - Done when: unit + browser smoke tests pass. **Stable model: app 0.3.**
 
 ## Cycle 7 · Desktop shell (Windows)  
@@ -72,7 +73,7 @@ Goal: a real grid you can click and type in, running in a browser, built from sm
 | 2 Editing helpers | done (engine 0.3, 71 tests) | journal/2026-12-10-02 |
 | 3 Cell extras model | done (engine 0.4, 76 tests) | journal/2026-12-10-03 |
 | 4 Grid window | done (app 0.1, 8 unit + 2 browser tests) | journal/2026-12-10-04 |
-| 5 Workspaces & names UI | next | |
-| 6 Extras UI | | |
+| 5 Workspaces & names UI | done (app 0.2, 11 unit + 4 browser tests) | journal/2026-12-10-06 |
+| 6 Extras UI | next | |
 | 7 Desktop shell | | |
 | 8 Polish | | |

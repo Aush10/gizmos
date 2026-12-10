@@ -3,8 +3,10 @@
 import type { AppState } from "../state/appState.ts";
 import { keyToAction } from "../state/keyToAction.ts";
 
-export function wireKeys(root: HTMLElement, state: AppState, inputs: HTMLInputElement[]): void {
+/** `before` gets first look at each key (the autocomplete list uses it); returning true stops here. */
+export function wireKeys(root: HTMLElement, state: AppState, inputs: HTMLInputElement[], before?: (e: KeyboardEvent) => boolean): void {
   root.addEventListener("keydown", (e) => {
+    if (before?.(e)) return;
     const inInput = inputs.includes(e.target as HTMLInputElement);
     if (!inInput && e.target instanceof HTMLInputElement) return; // some other text box (e.g. a panel)
     const editing = inInput && state.edit !== null;

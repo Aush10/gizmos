@@ -1,6 +1,10 @@
 // Puts the whole Gizmo window together inside `root` and keeps it drawn as the state changes.
 
 import type { AppState } from "../state/appState.ts";
+import type { Workspaces } from "../state/workspaces.ts";
+import { buildToolbar, paintToolbar } from "./toolbar.ts";
+import { renderNamesPanel } from "./namesPanel.ts";
+import { SuggestionBox } from "./suggestionList.ts";
 import { el } from "./elements.ts";
 import { buildGrid, type GridDom } from "./buildGrid.ts";
 import { paintGrid } from "./paintGrid.ts";
@@ -13,9 +17,20 @@ import { wireMouse } from "./wireMouse.ts";
 import { wireClipboard } from "./wireClipboard.ts";
 import { wireFormulaBar } from "./wireFormulaBar.ts";
 
-export function mountApp(root: HTMLElement, state: AppState): void {
+export function mountApp(root: HTMLElement, state: AppState, ws: Workspaces | null = null): void {
   root.classList.add("gizmo");
   const top = el("div", "topbar");
+  let namesOpen = false;
+  const namesPanel = el("aside", "names-panel");
+  namesPanel.hidden = true;
+  const toggleNames = () => {
+    namesOpen = !namesOpen;
+    namesPanel.hidden = !namesOpen;
+    delete namesPanel.dataset.signature;
+    render();
+  };
+  const toolbar = buildToolbar(state, ws, toggleNames);
+  top.append(toolbar.root);
   const bar = { address: el("div", "address"), input: el("input", "formula") };
   bar.input.spellcheck = false;
   bar.input.setAttribute("aria-label", "Formula");
@@ -36,7 +51,11 @@ export function mountApp(root: HTMLElement, state: AppState): void {
   const status = { message: el("span", "message"), stats: el("span", "stats") };
   const statusRow = el("div", "status-bar");
   statusRow.append(status.message, status.stats);
-  root.replaceChildren(top, wrap, statusRow);
+  const main = el("div", "main");
+  main.append(wrap, namesPanel);
+  const suggestions = new SuggestionBox(state);
+  root.replaceChildren(top, main, statusRow);
+  document.body.appendChild(suggestions.box);
 
   const render = () => {
     if (dom.rows !== state.wb.rows || dom.cols !== state.wb.cols) {
@@ -49,13 +68,17 @@ export function mountApp(root: HTMLElement, state: AppState): void {
     paintStatus(status, state);
     placeCellEditor(editor, dom, state);
     placeFillHandle(handle, dom, state);
+    paintToolbar(toolbar, state, namesOpen);
+    if (namesOpen) renderNamesPanel(namesPanel, state, toggleNames);
+    if (!state.edit) suggestions.hide();
     if (!state.edit && (document.activeElement === editor || document.activeElement === document.body)) wrap.focus();
     dom.cells[state.sel.active.row][state.sel.active.col].scrollIntoView({ block: "nearest", inline: "nearest" });
   };
 
   wrap.tabIndex = 0;
   state.onChange(render);
-  wireKeys(root, state, [editor, bar.input]);
+  wireKeys(root, state, [editor, bar.input], (e) => suggestions.handleKey(e));
+  for (const input of [editor, bar.input]) input.addEventListener("input", () => suggestions.update(input));
   wireMouse(() => dom, wrap, handle, menu, state);
   wireClipboard(state, [editor, bar.input]);
   wireFormulaBar(bar.input, editor, state);
