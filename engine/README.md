@@ -1,11 +1,12 @@
-# Gizmo
+# Gizmo engine
+
+> This folder is Gizmo's formula engine. For the app itself, see the [main README](../README.md).
 
 A tiny grid calculator for your desktop. It works like a small Google Sheets: a handful of
 cells (5x5 by default, up to 50x26), the same formula language, and only the functions you
 actually use. It opens in seconds and stays out of the way in a corner of the screen.
 
-> **Status:** the formula engine is built and tested. The desktop window comes next.
-> Today you can try everything in a terminal version (see [Try it now](#try-it-now)).
+> You can also try the engine on its own in a terminal (see [Try it now](#try-it-now)).
 
 ## What it does
 
@@ -52,7 +53,7 @@ Small differences from Sheets: every formula already works on whole ranges (so
 You need [Node.js](https://nodejs.org) version 22.18 or newer.
 
 1. Download this repository (green **Code** button → **Download ZIP**) and unzip it.
-2. Open a terminal in the unzipped folder.
+2. Open a terminal in the unzipped folder and go into `engine` (`cd engine`).
 3. Run `node src/cli/repl.ts`
 4. Type `help` to see the commands. A few to start with:
 
@@ -65,12 +66,6 @@ You need [Node.js](https://nodejs.org) version 22.18 or newer.
 ```
 
 Workspaces are saved in a `.gizmo` folder in your home folder.
-
-## Coming next
-
-The desktop window: an always-on-top mini grid with a formula bar, adjustable size and a
-hotkey to show or hide it. After that: checkboxes, dropdown lists, simple conditional
-colours, autofill and function autocomplete.
 
 ## Credits
 

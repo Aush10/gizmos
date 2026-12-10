@@ -7,6 +7,7 @@ import { renderNamesPanel } from "./namesPanel.ts";
 import { SuggestionBox } from "./suggestionList.ts";
 import { referenceClicks } from "./wireReferenceClicks.ts";
 import { openCellMenu } from "./cellMenu.ts";
+import { placeCopyMarker } from "./copyMarker.ts";
 import { el } from "./elements.ts";
 import { buildGrid, type GridDom } from "./buildGrid.ts";
 import { paintGrid } from "./paintGrid.ts";
@@ -45,10 +46,12 @@ export function mountApp(root: HTMLElement, state: AppState, ws: Workspaces | nu
   editor.spellcheck = false;
   editor.hidden = true;
   const handle = el("div", "fill-handle");
+  const copyMarker = el("div", "copy-marker");
+  copyMarker.hidden = true;
   const menu = el("div", "dropdown-menu");
   menu.hidden = true;
   let dom: GridDom = buildGrid(state.wb.rows, state.wb.cols);
-  wrap.append(dom.table, editor, handle, menu);
+  wrap.append(dom.table, copyMarker, editor, handle, menu);
 
   const status = { message: el("span", "message"), stats: el("span", "stats") };
   const statusRow = el("div", "status-bar");
@@ -70,6 +73,7 @@ export function mountApp(root: HTMLElement, state: AppState, ws: Workspaces | nu
     paintStatus(status, state);
     placeCellEditor(editor, dom, state);
     placeFillHandle(handle, dom, state);
+    placeCopyMarker(copyMarker, dom, state);
     paintToolbar(toolbar, state, namesOpen);
     if (namesOpen) renderNamesPanel(namesPanel, state, toggleNames);
     if (!state.edit) suggestions.hide();
@@ -79,7 +83,14 @@ export function mountApp(root: HTMLElement, state: AppState, ws: Workspaces | nu
 
   wrap.tabIndex = 0;
   state.onChange(render);
-  wireKeys(root, state, [editor, bar.input], (e) => suggestions.handleKey(e));
+  const menuKey = (e: KeyboardEvent) => {
+    if (state.edit || !(e.key === "ContextMenu" || (e.key === "F10" && e.shiftKey))) return false;
+    e.preventDefault();
+    const td = dom.cells[state.sel.active.row][state.sel.active.col].getBoundingClientRect();
+    openCellMenu(state, td.left + 8, td.bottom);
+    return true;
+  };
+  wireKeys(root, state, [editor, bar.input], (e) => suggestions.handleKey(e) || menuKey(e));
   for (const input of [editor, bar.input]) input.addEventListener("input", () => suggestions.update(input));
   wireMouse(() => dom, wrap, handle, menu, state, {
     refs: referenceClicks(state, editor, bar.input),

@@ -5,7 +5,7 @@ import {
   Workbook, EditHistory, copyCells, pasteCells, autofill, toggleCheckbox, blockToText, type CellView, type Clipboard,
 } from "../engine.ts";
 import type { Action } from "./actions.ts";
-import { single, moveSelection, selectCell, selectedBlock, clampSelection, type Selection } from "./selection.ts";
+import { single, moveSelection, selectCell, selectedBlock, clampSelection, type Selection, type Block } from "./selection.ts";
 import { cellsToText, textToCells } from "./clipboardText.ts";
 import { fillTarget } from "./fillTarget.ts";
 import { runNameAction } from "./nameActions.ts";
@@ -53,6 +53,7 @@ export class AppState {
     this.history = new EditHistory(wb);
     this.sel = single(0, 0);
     this.edit = null;
+    this.copiedBlock = null;
     this.message = null;
     this.gridCache = null;
     this.notify();
@@ -72,6 +73,9 @@ export class AppState {
   get selectionText(): string {
     return blockToText(selectedBlock(this.sel));
   }
+
+  /** The block shown with a dashed "copied" border, or null. Cleared by editing, pasting a cut, or Escape. */
+  copiedBlock: Block | null = null;
 
   /** Text to put on the system clipboard after a copy or cut (null if nothing was copied). */
   get copiedText(): string | null {
@@ -97,7 +101,10 @@ export class AppState {
         this.edit = { text: a.initial ?? this.activeCell.input, where: a.where ?? "cell", quick: a.initial !== undefined };
         return;
       case "editText": if (this.edit) this.edit.text = a.text; return;
-      case "cancelEdit": this.edit = null; return;
+      case "cancelEdit":
+        if (!this.edit) this.copiedBlock = null; // Escape with nothing being typed clears the copy marker
+        this.edit = null;
+        return;
       case "commitEdit": return this.commit(a.then ?? "down");
       case "clear": return this.clearSelection();
       case "undo": this.edit = null; this.info(this.history.undo(), "Undid", "Nothing to undo"); this.changed(); return;
@@ -139,7 +146,10 @@ export class AppState {
     const { row, col } = this.sel.active;
     const address = this.activeCell.address;
     const text = this.edit.text;
-    if (text !== this.activeCell.input) this.record(`Edit ${address}`, () => this.wb.setCell(address, text));
+    if (text !== this.activeCell.input) {
+      this.record(`Edit ${address}`, () => this.wb.setCell(address, text));
+      this.copiedBlock = null;
+    }
     this.edit = null;
     const [dr, dc] = STEP[then];
     this.sel = moveSelection(single(row, col), dr, dc, this.wb.rows, this.wb.cols);
@@ -160,6 +170,7 @@ export class AppState {
     const b = selectedBlock(this.sel);
     const shown = this.grid.slice(b.r1, b.r2 + 1).map((row) => row.slice(b.c1, b.c2 + 1).map((c) => c.display));
     this.clipText = cellsToText(shown);
+    this.copiedBlock = b;
     this.message = { kind: "info", text: `${cut ? "Cut" : "Copied"} ${this.selectionText}` };
   }
 
@@ -173,7 +184,7 @@ export class AppState {
     if (!clip) return;
     const target = this.selectionText;
     this.record(`Paste ${target}`, () => pasteCells(this.wb, clip, target));
-    if (ours && clip.cut) { this.clip = null; this.clipText = null; }
+    if (ours && clip.cut) { this.clip = null; this.clipText = null; this.copiedBlock = null; }
   }
 
   private toggle(row: number, col: number): void {

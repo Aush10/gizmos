@@ -77,3 +77,11 @@ test("undo and redo", () => {
   assert.throws(() => h.record("Bad resize", () => { wb.setCell("C1", "y"); wb.resize(1, 1); }));
   assert.equal(wb.getInput("C1"), "");
 });
+
+test("autofill continues month and day names", () => {
+  const down = { dRows: 1, dCols: 0 };
+  assert.deepEqual(fillSeries(["Jan"], 3, down), ["Feb", "Mar", "Apr"]);
+  assert.deepEqual(fillSeries(["NOVEMBER"], 3, down), ["DECEMBER", "JANUARY", "FEBRUARY"]);
+  assert.deepEqual(fillSeries(["mon", "wed"], 3, down), ["fri", "sun", "tue"]);
+  assert.deepEqual(fillSeries(["Monday", "Jan"], 2, down), ["Monday", "Jan"]);
+});

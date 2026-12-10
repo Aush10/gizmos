@@ -1,6 +1,7 @@
 // Works out what autofill puts in new cells, from the cells you dragged from (as typed):
 //  - numbers: continue the step (1, 3 -> 5, 7); a single number counts up by one, as in Sheets
 //  - dates: continue the step in days (a single date counts up by one day)
+//  - month and day names: Jan -> Feb, Monday -> Tuesday
 //  - text ending in a number: "Item 1" -> "Item 2"
 //  - formulas: copied with references shifted
 //  - anything else: the pattern repeats
@@ -9,6 +10,7 @@
 import { parseNumber } from "../coerce/parseNumber.ts";
 import { parseDateText, partsFromSerial } from "../functions/dates/serialDate.ts";
 import { shiftFormula } from "./shiftFormula.ts";
+import { continueNamedSeries } from "./namedSeries.ts";
 
 export interface FillDirection { dRows: number; dCols: number }
 
@@ -25,6 +27,8 @@ export function fillSeries(source: string[], count: number, dir: FillDirection):
     const step = n >= 2 ? linearStep(dates as number[]) : 1;
     if (step !== null) return range(count).map((i) => dateText((dates[n - 1] as number) + step * (i + 1), source[n - 1]));
   }
+  const named = source.some(isFormula) ? null : continueNamedSeries(source, count);
+  if (named) return named;
   const numbered = source.map((s) => /^(.*?)(\d+)$/.exec(s));
   if (!source.some(isFormula) && numbered.every((m) => m && m[1] === numbered[0]![1] && m[1] !== "")) {
     const nums = numbered.map((m) => Number(m![2]));

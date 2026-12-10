@@ -43,6 +43,7 @@ export function keyToAction(k: KeyInfo, editing: boolean, quick = false): Action
   if (key === "Delete" || key === "Backspace") return { type: "clear" };
   if (key === " ") return { type: "toggleCheckbox" }; // only does something on a checkbox cell
   if (key === "F9") return { type: "recalc" };
+  if (key === "Escape") return { type: "cancelEdit" }; // clears the copy marker
   if (key.length === 1 && !k.alt) return { type: "startEdit", initial: key };
   return null;
 }

@@ -76,4 +76,18 @@ Goal: a real grid you can click and type in, running in a browser, built from sm
 | 5 Workspaces & names UI | done (app 0.2, 11 unit + 4 browser tests) | journal/2026-12-10-06 |
 | 6 Extras UI | done (app 0.3, 15 unit + 6 browser tests) | journal/2026-12-10-07 |
 | 7 Desktop shell | done (desktop 0.1; compiles + runs on Linux; Windows via CI) | journal/2026-12-10-08 |
-| 8 Polish | next | |
+| 8 Polish | done (Gizmo 0.1; 31 test runs, final check all green) | journal/2026-12-10-10 |
+
+---
+
+## After 0.1 (next round of cycles, when Aush says go)
+
+Waiting on Aush: a GitHub repo, then a first Windows build and a try-out (#20).
+
+Candidate cycles, in the order I'd do them:
+1. **Moving cells properly**: cut/paste re-points formulas and colour rules (#4, #9).
+2. **Column widths**: drag to resize, saved per workspace (#12).
+3. **Workspace tabs in creation order**, drag to reorder (#16).
+4. **Release polish**: auto-update and code signing for Windows (#21, #22).
+5. **Small engine extras** if Aush uses them: more TEXT codes (#2), number/date validation (#8).
+6. **Android** (Aush's "maybe later"): the app already runs in a browser, so a Tauri mobile build or a PWA is the path.
