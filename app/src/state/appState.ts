@@ -8,6 +8,7 @@ import type { Action } from "./actions.ts";
 import { single, moveSelection, selectCell, selectedBlock, clampSelection, type Selection } from "./selection.ts";
 import { cellsToText, textToCells } from "./clipboardText.ts";
 import { fillTarget } from "./fillTarget.ts";
+import { runNameAction } from "./nameActions.ts";
 
 export interface EditState {
   text: string;
@@ -26,6 +27,8 @@ export class AppState {
   message: Message | null = null;
   /** Bumps on every workbook change (used to trigger autosave). */
   contentVersion = 0;
+  /** Bumps when the shared function library changes (it's saved separately). */
+  libraryVersion = 0;
   private clip: Clipboard | null = null;
   /** The text we last put on the system clipboard, to recognise our own cells when pasted back. */
   private clipText: string | null = null;
@@ -108,6 +111,13 @@ export class AppState {
         return;
       case "recalc": this.wb.recalculate(); this.changed(); return;
       case "dismissMessage": this.message = null; return;
+      case "defineName":
+      case "removeName":
+      case "defineFunction":
+      case "removeFunction":
+        if (runNameAction(a, this.wb, this.history)) this.libraryVersion++;
+        this.changed();
+        return;
     }
   }
 

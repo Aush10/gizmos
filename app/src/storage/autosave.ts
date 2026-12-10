@@ -9,7 +9,12 @@ export function startAutosave(state: AppState, store: WorkspaceStore, prefs: Sto
   let savedVersion = state.contentVersion;
   let savedName = state.wb.name;
   let timer: ReturnType<typeof setTimeout> | null = null;
+  let savedLibrary = state.libraryVersion;
   state.onChange(() => {
+    if (state.libraryVersion !== savedLibrary && state.wb.library) {
+      savedLibrary = state.libraryVersion;
+      store.saveLibrary(state.wb.library);
+    }
     if (state.contentVersion === savedVersion && state.wb.name === savedName) return;
     if (timer) clearTimeout(timer);
     timer = setTimeout(async () => {

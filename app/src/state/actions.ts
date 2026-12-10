@@ -1,6 +1,8 @@
 // Everything the user can do in the window, as plain data. The view turns clicks and keys into these;
 // appState.ts carries them out. Keeping them as data makes them easy to test without a browser.
 
+import type { NameAction } from "./nameActions.ts";
+
 export type Action =
   | { type: "move"; dRow: number; dCol: number; extend?: boolean }
   | { type: "select"; row: number; col: number; extend?: boolean }
@@ -19,4 +21,5 @@ export type Action =
   | { type: "fill"; toRow: number; toCol: number }
   | { type: "resize"; rows: number; cols: number }
   | { type: "recalc" }
-  | { type: "dismissMessage" };
+  | { type: "dismissMessage" }
+  | NameAction;
