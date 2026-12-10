@@ -11,6 +11,7 @@ import { toScalar } from "../coerce/toScalar.ts";
 import { toA1 } from "../parser/cellAddress.ts";
 import { evaluate } from "../evaluator/evaluate.ts";
 import { checkSpill, spilledValueAt } from "./spill.ts";
+import { resolveSpillConflict } from "./spillConflict.ts";
 
 export class Calculator implements EvalContext {
   wb: Workbook;
@@ -20,6 +21,8 @@ export class Calculator implements EvalContext {
   private results = new Map<string, Value>();
   private inProgress = new Set<string>();
   private namesInProgress = new Set<string>();
+  private finals = new Map<string, Value>();
+  private checkingConflicts = new Set<string>();
 
   constructor(wb: Workbook) {
     this.wb = wb;
@@ -46,7 +49,7 @@ export class Calculator implements EvalContext {
     const entry = this.wb.entryAt(row, col);
     if (entry?.kind === "value") return entry.value;
     if (entry?.kind === "badFormula") return entry.error;
-    if (entry?.kind === "formula") return toScalar(this.resultAt(row, col));
+    if (entry?.kind === "formula") return toScalar(this.finalResultAt(row, col));
     return this.spillAt(row, col) ?? null;
   }
 
@@ -83,11 +86,33 @@ export class Calculator implements EvalContext {
     return result;
   }
 
+  /** A formula's result after checking its spill doesn't overlap an earlier formula's spill. */
+  finalResultAt(row: number, col: number): Value {
+    const key = toA1(row, col);
+    const cached = this.finals.get(key);
+    if (cached !== undefined) return cached;
+    const raw = this.resultAt(row, col);
+    // A conflict check that loops back to itself keeps the plain result (first one wins).
+    if (this.checkingConflicts.has(key)) return raw;
+    this.checkingConflicts.add(key);
+    let result: Value;
+    try {
+      result = resolveSpillConflict(raw, row, col, {
+        formulaCells: () => this.wb.formulaCells(),
+        rawResult: (r, c) => this.resultAt(r, c),
+      });
+    } finally {
+      this.checkingConflicts.delete(key);
+    }
+    this.finals.set(key, result);
+    return result;
+  }
+
   /** Value spilled into an empty cell by a formula above/left of it, if any. */
   spillAt(row: number, col: number): Value | undefined {
     for (const f of this.wb.formulaCells()) {
       if (f.row > row || f.col > col || (f.row === row && f.col === col)) continue;
-      const v = spilledValueAt(this.resultAt(f.row, f.col), f.row, f.col, row, col);
+      const v = spilledValueAt(this.finalResultAt(f.row, f.col), f.row, f.col, row, col);
       if (v !== undefined) return v;
     }
     return undefined;

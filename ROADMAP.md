@@ -66,8 +66,8 @@ Goal: a real grid you can click and type in, running in a browser, built from sm
 
 | Cycle | Status | Journal |
 |---|---|---|
-| 1 Engine gaps | next | |
-| 2 Editing helpers | | |
+| 1 Engine gaps | done (engine 0.2, 66 tests) | journal/2026-12-10-01 |
+| 2 Editing helpers | next | |
 | 3 Cell extras model | | |
 | 4 Grid window | | |
 | 5 Workspaces & names UI | | |

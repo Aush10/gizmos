@@ -74,7 +74,7 @@ export class Workbook {
   getResult(address: string): Value {
     const p = this.locate(address);
     const entry = this.entryAt(p.row, p.col);
-    return entry?.kind === "formula" ? this.calculator().resultAt(p.row, p.col) : this.valueAt(p.row, p.col);
+    return entry?.kind === "formula" ? this.calculator().finalResultAt(p.row, p.col) : this.valueAt(p.row, p.col);
   }
 
   getDisplay(address: string): string {

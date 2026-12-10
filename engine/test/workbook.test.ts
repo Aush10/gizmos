@@ -85,3 +85,14 @@ test("runaway recursion stops", () => {
   wb.defineNamedFunction("LOOP", ["n"], "LOOP(n+1)");
   assert.equal(wb.getDisplay("A1"), "#NUM!");
 });
+
+test("overlapping spills: the later formula shows #REF!", async () => {
+  const { Workbook } = await import("../src/index.ts");
+  const wb = new Workbook("t", 5, 5);
+  wb.setCell("B1", "=SEQUENCE(3)");      // B1:B3
+  wb.setCell("A2", "=SEQUENCE(1, 3)");   // A2:C2 would cross B2
+  assert.equal(wb.getDisplay("B2"), "2");
+  assert.equal(wb.getDisplay("A2"), "#REF!");
+  assert.match(wb.explain("A2") ?? "", /overlap the result of B1/);
+  assert.equal(wb.getDisplay("C2"), "");
+});

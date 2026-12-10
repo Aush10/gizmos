@@ -34,6 +34,8 @@ import { currentDateFunctions } from "./dates/currentDate.ts";
 import { buildDateFunctions } from "./dates/buildDate.ts";
 import { datePartFunctions } from "./dates/dateParts.ts";
 import { dateMathFunctions } from "./dates/dateMath.ts";
+import { sortFunctions } from "./array/sort.ts";
+import { textFormatFunctions } from "./text/textFormat.ts";
 
 registerFunctions([
   ...aggregateFunctions, ...roundingFunctions, ...arithmeticFunctions, ...randomFunctions,
@@ -44,4 +46,5 @@ registerFunctions([
   ...lambdaFunctions, ...mapFunctions, ...reduceFunctions, ...byLineFunctions,
   ...stackFunctions, ...uniqueFunctions, ...conditionalAggregateFunctions, ...convertFunctions,
   ...currentDateFunctions, ...buildDateFunctions, ...datePartFunctions, ...dateMathFunctions,
+  ...sortFunctions, ...textFormatFunctions,
 ]);

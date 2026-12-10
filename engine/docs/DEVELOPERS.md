@@ -33,7 +33,7 @@ See the main README for what Gizmo does. This page is for working on the code.
 | `src/values/` | The kinds of values: numbers/text/booleans, errors, arrays, LAMBDA functions, scopes |
 | `src/coerce/` | Converting values the way Sheets does (`toNumber`, `toText`, `toBool`...) |
 | `src/compare/` | Sorting and equality rules (case-insensitive text) |
-| `src/format/` | How values are shown in a cell |
+| `src/format/` | How values are shown in a cell; `format/codes/` reads format codes like `0.00` or `yyyy-mm-dd` (used by `TEXT`) |
 | `src/lexer/` | Splitting formula text into tokens |
 | `src/parser/` | Building the formula tree, A1 addresses, operator precedence |
 | `src/evaluator/` | Running the tree: operators, arrays, function calls, LAMBDA calls |
@@ -60,6 +60,7 @@ See the main README for what Gizmo does. This page is for working on the code.
 
 ## Known gaps
 
-- No `TEXT()` formatting, `SORT`, or whole-column refs like `A:A` yet.
+- No whole-column refs like `A:A` yet.
 - Dates show as M/D/YYYY when a formula clearly returns a date (TODAY, DATE, EDATE...); other cell formats come with the UI.
-- If two spills overlap, the first one (reading order) wins instead of showing an error.
+- If two spills overlap, the later one (reading order) shows `#REF!`. In a rare loop (one spill's formula reads the
+  other's area) the first one wins instead.
