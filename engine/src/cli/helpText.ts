@@ -1,0 +1,24 @@
+// The help shown by the "help" command.
+
+export const HELP = `
+  A1 5                  put 5 in A1
+  B1 =A1*[2+1]          put a formula in B1 (anything after the address is the input)
+  A1                    show what A1 contains and why it errors, if it does
+  = SUM(1,2)            quick calculation, not saved in a cell
+  show                  print the grid
+  size 6x8              change the grid to 6 rows x 8 columns
+  name rate = B1:B4     define a named range
+  fn TAX(x) = x*rate    define a named function in this workspace
+  libfn HALF(x) = x/2   define a named function in the shared library (all workspaces)
+  names                 list named ranges and functions
+  funcs [text]          list built-in functions (optionally matching text)
+  new Budget [5x5]      start a new workspace
+  save                  save the current workspace
+  open Budget           open a saved workspace
+  list                  list saved workspaces
+  sheets                list open workspaces (* = current). Formulas can use Budget!A1 or 'My Sheet'!A1:B3
+  rename New Name       rename the current workspace
+  delete Budget         delete a saved workspace
+  recalc                re-roll random numbers
+  quit
+`;

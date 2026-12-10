@@ -1,0 +1,17 @@
+{
+  "name": "gizmo-engine",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Formula engine for Gizmo, a tiny Sheets-style grid calculator",
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"test/*.test.ts\"",
+    "typecheck": "tsc --noEmit",
+    "repl": "node src/cli/repl.ts"
+  },
+  "engines": { "node": ">=22.18" },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.0"
+  }
+}
