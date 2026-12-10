@@ -9,6 +9,7 @@ import { ErrorValue } from "../values/errorValue.ts";
 import { printGrid } from "./printGrid.ts";
 import { HELP } from "./helpText.ts";
 import { runEditCommand, historyFor } from "./editCommands.ts";
+import { runExtrasCommand } from "./extrasCommands.ts";
 
 const SIZE = /^(\d+)\s*x\s*(\d+)$/i;
 const FN_DEF = /^([A-Za-z_][\w.]*)\s*\(([^)]*)\)\s*=\s*(.+)$/;
@@ -26,6 +27,8 @@ export async function runCommand(line: string, s: Session): Promise<string> {
 
   const edited = runEditCommand(cmd, rest, s);
   if (edited !== null) return edited;
+  const extra = runExtrasCommand(cmd, rest, s);
+  if (extra !== null) return extra;
 
   switch (cmd) {
     case "help": return HELP;

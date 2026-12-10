@@ -6,7 +6,6 @@ import { parseA1, toA1 } from "../parser/cellAddress.ts";
 import { parseFormula } from "../parser/parseFormula.ts";
 import { evaluate } from "../evaluator/evaluate.ts";
 import { toScalar } from "../coerce/toScalar.ts";
-import { displayValue } from "../format/displayValue.ts";
 import { ErrorValue } from "../values/errorValue.ts";
 import { parseCellInput, type CellEntry } from "./cellInput.ts";
 import { NamedRangeTable } from "./namedRanges.ts";
@@ -14,6 +13,10 @@ import { NamedFunctionTable } from "./namedFunctions.ts";
 import { Calculator } from "./calculator.ts";
 import { buildGridView, type CellView } from "./gridView.ts";
 import type { SheetLinks } from "./sheetLinks.ts";
+import { ExtrasTable } from "../extras/extrasTable.ts";
+import { ConditionalFormatList } from "../extras/conditionalFormats.ts";
+import { checkAgainstRule } from "../extras/validation.ts";
+import { displayCell } from "../format/displayCell.ts";
 import "../functions/allFunctions.ts";
 
 export const MAX_ROWS = 50;
@@ -33,6 +36,10 @@ export class Workbook {
   random: () => number = Math.random;
   /** Clock for TODAY/NOW; replace in tests. */
   now: () => Date = () => new Date();
+  /** Number formats, checkboxes and dropdowns (see extras/). */
+  extras = new ExtrasTable(() => this.changed());
+  /** Conditional formatting rules (first match wins). */
+  conditionalFormats = new ConditionalFormatList(() => this.changed());
   private cells = new Map<string, CellEntry>();
   private calc: Calculator | null = null;
 
@@ -46,8 +53,14 @@ export class Workbook {
 
   // ---- cells ----
 
-  setCell(address: string, raw: string): void {
+  /** Puts what the user typed into a cell. Throws if a strict dropdown rule doesn't allow it. */
+  setCell(address: string, raw: string, opts: { skipValidation?: boolean } = {}): void {
     const p = this.locate(address);
+    const rule = this.extras.get(p.row, p.col)?.validation;
+    if (rule?.strict && !opts.skipValidation) {
+      const why = checkAgainstRule(rule, raw, this);
+      if (why) throw new Error(why);
+    }
     const entry = parseCellInput(raw);
     const key = toA1(p.row, p.col);
     if (entry) this.cells.set(key, entry);
@@ -79,7 +92,12 @@ export class Workbook {
 
   getDisplay(address: string): string {
     const p = this.locate(address);
-    return displayValue(this.valueAt(p.row, p.col), this.entryAt(p.row, p.col)?.format ?? null);
+    return this.displayAt(p.row, p.col);
+  }
+
+  /** Cell text as shown, using the cell's number format if it has one. */
+  displayAt(row: number, col: number): string {
+    return displayCell(this.valueAt(row, col), this.entryAt(row, col)?.format ?? null, this.extras.get(row, col)?.numberFormat);
   }
 
   /** Why a cell shows an error, or null. */
@@ -119,6 +137,7 @@ export class Workbook {
     if (lost.length) throw new Error(`Resizing would remove cells with content: ${lost.join(", ")}`);
     this.rows = rows;
     this.cols = cols;
+    this.extras.trim(rows, cols);
     this.changed();
   }
 

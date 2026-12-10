@@ -20,6 +20,8 @@ actually use. It opens in seconds and stays out of the way in a corner of the sc
   `=Budget!B2` or `='My Trip'!A1:A5`.
 - **Autofill, copy/paste, undo.** Extend `1, 2` into `3, 4, 5`, `Item 1` into `Item 2`, or copy a formula
   down and its references follow, just like Sheets. Every change can be undone.
+- **Cell extras.** Number formats (`percent`, `currency`, `0.00`, `yyyy-mm-dd`...), tick boxes, dropdown lists
+  (from a list or a range) and colours that change with the value (conditional formatting).
 - **Clear errors.** Every error says why it happened, e.g.
   *"Array result was not expanded because it would overwrite data in A2."*
 

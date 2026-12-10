@@ -14,6 +14,11 @@ Format: `#N [area] title` then a line on why it matters. Closed issues move to t
 - **#4 [engine] Cut/paste doesn't re-point other formulas.** In Sheets, moving A1 to C1 changes `=A1*2`
   elsewhere to `=C1*2`. Gizmo moves the cell only. Needs a "rewrite references to a block" helper.
 - **#6 [engine] Autofill doesn't know month/day names** ("Jan" → "Feb", "Mon" → "Tue"). Easy add to fillSeries.
+- **#7 [engine] Grid view re-reads dropdown ranges for every dropdown cell.** Fine for small grids; cache per
+  rule if a 50x26 grid full of dropdowns feels slow.
+- **#8 [engine] No "number between" or "date" validation**, only list/range dropdowns. Add if wanted.
+- **#9 [engine] Conditional rules don't move when cells are cut/pasted or the grid shrinks.** Rules keep their
+  typed range text. Pairs with #4.
 
 ## Closed
 

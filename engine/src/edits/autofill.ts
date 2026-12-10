@@ -18,9 +18,15 @@ export function autofill(wb: Workbook, source: string, target: string): void {
     const forward = dir.dRows + dir.dCols > 0;
     const count = vertical ? (forward ? t.r2 - s.r2 : s.r1 - t.r1) : (forward ? t.c2 - s.c2 : s.c1 - t.c1);
     const values = fillSeries(forward ? src : src.slice().reverse(), count, dir);
+    const srcExtras = (vertical ? range(s.r1, s.r2) : range(s.c1, s.c2)).map((k) =>
+      vertical ? wb.extras.get(k, line) : wb.extras.get(line, k));
+    if (!forward) srcExtras.reverse();
     values.forEach((v, i) => {
       const k = forward ? (vertical ? s.r2 : s.c2) + i + 1 : (vertical ? s.r1 : s.c1) - i - 1;
-      wb.setCell(vertical ? toA1(k, line) : toA1(line, k), v);
+      const [row, col] = vertical ? [k, line] : [line, k];
+      const ex = srcExtras[i % srcExtras.length];
+      wb.extras.set(row, col, ex && structuredClone(ex));
+      wb.setCell(toA1(row, col), v, { skipValidation: true });
     });
   }
 }

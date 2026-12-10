@@ -23,6 +23,10 @@ export const HELP = `
   copy A1:B2 / cut A1   copy or cut cells
   paste C1              paste (copied formulas shift their references; cut ones don't)
   undo / redo           undo or redo the last change
+  format A1:A3 percent  number format: number, percent, currency, date, time... or a code like 0.00 ("auto" clears)
+  checkbox A1:A5        make tick boxes ("off" to remove);  tick A1  ticks/unticks
+  dropdown B1 Yes,No    dropdown list (add "warn" to allow other values); dropdown B1 range D1:D9
+  color A1:A5 >10 red   conditional colour (>x <x =x contains:x formula:A1>B1 empty notempty)
   recalc                re-roll random numbers
   quit
 `;
