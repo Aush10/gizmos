@@ -19,6 +19,10 @@ export const HELP = `
   sheets                list open workspaces (* = current). Formulas can use Budget!A1 or 'My Sheet'!A1:B3
   rename New Name       rename the current workspace
   delete Budget         delete a saved workspace
+  fill A1:A2 A1:A10     autofill: extend A1:A2 down to A10 (numbers, dates, "Item 1", formulas)
+  copy A1:B2 / cut A1   copy or cut cells
+  paste C1              paste (copied formulas shift their references; cut ones don't)
+  undo / redo           undo or redo the last change
   recalc                re-roll random numbers
   quit
 `;

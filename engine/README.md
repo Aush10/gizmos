@@ -18,6 +18,8 @@ actually use. It opens in seconds and stays out of the way in a corner of the sc
   `=MARKUP(100, 0.2)`. Keep them in one workspace or in your library, shared by all of them.
 - **Workspaces.** Save as many grids as you like, and reference one from another:
   `=Budget!B2` or `='My Trip'!A1:A5`.
+- **Autofill, copy/paste, undo.** Extend `1, 2` into `3, 4, 5`, `Item 1` into `Item 2`, or copy a formula
+  down and its references follow, just like Sheets. Every change can be undone.
 - **Clear errors.** Every error says why it happened, e.g.
   *"Array result was not expanded because it would overwrite data in A2."*
 

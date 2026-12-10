@@ -8,6 +8,7 @@ import { listFunctions } from "../functions/registry.ts";
 import { ErrorValue } from "../values/errorValue.ts";
 import { printGrid } from "./printGrid.ts";
 import { HELP } from "./helpText.ts";
+import { runEditCommand, historyFor } from "./editCommands.ts";
 
 const SIZE = /^(\d+)\s*x\s*(\d+)$/i;
 const FN_DEF = /^([A-Za-z_][\w.]*)\s*\(([^)]*)\)\s*=\s*(.+)$/;
@@ -23,6 +24,9 @@ export async function runCommand(line: string, s: Session): Promise<string> {
   if (text.startsWith("=")) return showValue(s.wb.evaluateFormula(text));
   if (isA1(word)) return cellCommand(s, word, text.slice(word.length).replace(/^ /, ""));
 
+  const edited = runEditCommand(cmd, rest, s);
+  if (edited !== null) return edited;
+
   switch (cmd) {
     case "help": return HELP;
     case "show": return printGrid(s.wb);
@@ -30,13 +34,13 @@ export async function runCommand(line: string, s: Session): Promise<string> {
     case "size": {
       const m = SIZE.exec(rest);
       if (!m) return "Usage: size 6x8";
-      s.wb.resize(Number(m[1]), Number(m[2]));
+      historyFor(s).record("Resize", () => s.wb.resize(Number(m[1]), Number(m[2])));
       return printGrid(s.wb);
     }
     case "name": {
       const m = NAME_DEF.exec(rest);
       if (!m) return "Usage: name rate = B1:B4";
-      s.wb.defineNamedRange(m[1], m[2]);
+      historyFor(s).record(`Name ${m[1]}`, () => s.wb.defineNamedRange(m[1], m[2]));
       return `Named range ${m[1]} = ${m[2]}`;
     }
     case "fn":
@@ -44,7 +48,7 @@ export async function runCommand(line: string, s: Session): Promise<string> {
       const m = FN_DEF.exec(rest);
       if (!m) return "Usage: fn TAX(x) = x*1.2";
       const params = m[2].split(",").map((p) => p.trim()).filter(Boolean);
-      if (cmd === "fn") s.wb.defineNamedFunction(m[1], params, m[3]);
+      if (cmd === "fn") historyFor(s).record(`Function ${m[1]}`, () => s.wb.defineNamedFunction(m[1], params, m[3]));
       else {
         s.library.define(m[1], params, m[3]);
         await s.store.saveLibrary(s.library);
@@ -93,7 +97,7 @@ function cellCommand(s: Session, address: string, input: string): string {
     const why = s.wb.explain(address);
     return `${address.toUpperCase()}: ${raw || "(empty)"} → ${s.wb.getDisplay(address)}${why ? `  (${why})` : ""}`;
   }
-  s.wb.setCell(address, input);
+  historyFor(s).record(`Edit ${address.toUpperCase()}`, () => s.wb.setCell(address, input));
   return printGrid(s.wb);
 }
 

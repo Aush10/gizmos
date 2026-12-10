@@ -11,5 +11,10 @@ Format: `#N [area] title` then a line on why it matters. Closed issues move to t
   locale-specific separators. Add if Aush uses them.
 - **#3 [engine] Recalculation is all-or-nothing.** Any edit rebuilds the whole calculator snapshot. Fine for 50x26,
   but cross-sheet links make every linked sheet recalc too. Measure in cycle 8.
+- **#4 [engine] Cut/paste doesn't re-point other formulas.** In Sheets, moving A1 to C1 changes `=A1*2`
+  elsewhere to `=C1*2`. Gizmo moves the cell only. Needs a "rewrite references to a block" helper.
+- **#6 [engine] Autofill doesn't know month/day names** ("Jan" → "Feb", "Mon" → "Tue"). Easy add to fillSeries.
 
 ## Closed
+
+- **#5 [tools] test.sh should warn when a run finds zero tests.** Fixed in cycle 2: it now prints a warning and fails.
