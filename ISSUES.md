@@ -19,10 +19,6 @@ Format: `#N [area] title` then a line on why it matters. Closed issues move to t
 - **#8 [engine] No "number between" or "date" validation**, only list/range dropdowns. Add if wanted.
 - **#9 [engine] Conditional rules don't move when cells are cut/pasted or the grid shrinks.** Rules keep their
   typed range text. Pairs with #4.
-- **#10 [app] Clicking cells while typing a formula doesn't insert references** (Sheets inserts `A1` when you
-  click while editing a formula). Commits the edit instead. Worth doing; it's how most formulas get written.
-- **#11 [app] Arrow keys while editing move the text cursor**, even when the edit started by typing a character.
-  Sheets commits and moves in that case. Needs an "edit started by typing" flag.
 - **#12 [app] Column widths are fixed at 80px.** Resizable columns (drag the header edge), saved per workspace.
 - **#13 [app] No visible marker for copied cells** (Sheets shows marching ants).
 - **#14 [app] Named ranges and functions can't be edited in place**, only removed and re-added.
@@ -30,7 +26,14 @@ Format: `#N [area] title` then a line on why it matters. Closed issues move to t
 - **#15 [app] Library changes are saved even if the workspace isn't**, and there's no undo for library edits.
   Probably fine (the library is meant to be global), but worth a confirm on delete.
 - **#16 [app] Workspace order is alphabetical.** Tabs in the order you made them, or drag to reorder, would feel nicer.
+- **#17 [engine] Dropdowns from a range list raw values, not formatted ones** (`0.5`, not `50.00%`). Picking
+  still works; showing the formatted text would look nicer.
+- **#18 [app] Inserted references aren't colour-highlighted** in the grid like Sheets does. Nice to have.
+- **#19 [app] Right-click menu has no keyboard shortcut** (Shift+F10 / the menu key). Accessibility.
 
 ## Closed
+
+- **#10 [app] Click cells while typing a formula to insert references.** Done in cycle 6.
+- **#11 [app] Arrow keys finish an edit that began by typing.** Done in cycle 6.
 
 - **#5 [tools] test.sh should warn when a run finds zero tests.** Fixed in cycle 2: it now prints a warning and fails.

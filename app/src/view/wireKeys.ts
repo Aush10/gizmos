@@ -10,7 +10,8 @@ export function wireKeys(root: HTMLElement, state: AppState, inputs: HTMLInputEl
     const inInput = inputs.includes(e.target as HTMLInputElement);
     if (!inInput && e.target instanceof HTMLInputElement) return; // some other text box (e.g. a panel)
     const editing = inInput && state.edit !== null;
-    const action = keyToAction({ key: e.key, shift: e.shiftKey, mod: e.ctrlKey || e.metaKey, alt: e.altKey }, editing);
+    const quick = editing && state.edit?.where === "cell" && !!state.edit.quick;
+    const action = keyToAction({ key: e.key, shift: e.shiftKey, mod: e.ctrlKey || e.metaKey, alt: e.altKey }, editing, quick);
     if (!action) return;
     e.preventDefault();
     state.dispatch(action);

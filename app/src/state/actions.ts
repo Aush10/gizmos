@@ -2,6 +2,7 @@
 // appState.ts carries them out. Keeping them as data makes them easy to test without a browser.
 
 import type { NameAction } from "./nameActions.ts";
+import type { ExtrasAction } from "./extrasActions.ts";
 
 export type Action =
   | { type: "move"; dRow: number; dCol: number; extend?: boolean }
@@ -23,4 +24,5 @@ export type Action =
   | { type: "recalc" }
   | { type: "dismissMessage" }
   | { type: "showMessage"; kind: "error" | "info"; text: string }
-  | NameAction;
+  | NameAction
+  | ExtrasAction;

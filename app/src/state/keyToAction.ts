@@ -15,9 +15,14 @@ const ARROWS: Record<string, [number, number]> = {
   ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1],
 };
 
-export function keyToAction(k: KeyInfo, editing: boolean): Action | null {
+/** `quick`: the edit began by typing over the cell, so arrow keys finish it and move. */
+export function keyToAction(k: KeyInfo, editing: boolean, quick = false): Action | null {
   const key = k.key;
   if (editing) {
+    if (quick && ARROWS[key] && !k.shift && !k.mod) {
+      const [dr, dc] = ARROWS[key];
+      return { type: "commitEdit", then: dr > 0 ? "down" : dr < 0 ? "up" : dc > 0 ? "right" : "left" };
+    }
     if (key === "Enter") return { type: "commitEdit", then: k.shift ? "up" : "down" };
     if (key === "Tab") return { type: "commitEdit", then: k.shift ? "left" : "right" };
     if (key === "Escape") return { type: "cancelEdit" };

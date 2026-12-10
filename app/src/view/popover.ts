@@ -5,11 +5,20 @@ import { el } from "./elements.ts";
 let openOne: { panel: HTMLElement; close: () => void } | null = null;
 
 export function openPopover(anchor: HTMLElement, fill: (panel: HTMLElement, close: () => void) => void, extraClass = ""): void {
+  const rect = anchor.getBoundingClientRect();
+  show(rect.left, rect.bottom + 4, fill, extraClass, anchor);
+}
+
+/** Opens a popover at a point (used for the right-click menu). */
+export function openPopoverAt(x: number, y: number, fill: (panel: HTMLElement, close: () => void) => void, extraClass = ""): void {
+  show(x, y, fill, extraClass, null);
+}
+
+function show(x: number, y: number, fill: (panel: HTMLElement, close: () => void) => void, extraClass: string, anchor: HTMLElement | null): void {
   closePopover();
   const panel = el("div", "popover " + extraClass);
-  const rect = anchor.getBoundingClientRect();
-  panel.style.left = `${Math.max(4, Math.min(rect.left, window.innerWidth - 260))}px`;
-  panel.style.top = `${rect.bottom + 4}px`;
+  panel.style.left = `${Math.max(4, Math.min(x, window.innerWidth - 284))}px`;
+  panel.style.top = `${Math.max(4, y)}px`;
   const onDown = (e: MouseEvent) => { if (!panel.contains(e.target as Node) && e.target !== anchor) close(); };
   const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopPropagation(); close(); } };
   const close = () => {
@@ -24,6 +33,9 @@ export function openPopover(anchor: HTMLElement, fill: (panel: HTMLElement, clos
   openOne = { panel, close };
   fill(panel, close);
   panel.querySelector<HTMLElement>("input, button")?.focus();
+  // Keep it on screen: if it runs off the bottom, lift it up.
+  const r = panel.getBoundingClientRect();
+  if (r.bottom > window.innerHeight - 4) panel.style.top = `${Math.max(4, window.innerHeight - 4 - r.height)}px`;
 }
 
 export function closePopover(): void {

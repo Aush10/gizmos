@@ -9,10 +9,13 @@ import { single, moveSelection, selectCell, selectedBlock, clampSelection, type 
 import { cellsToText, textToCells } from "./clipboardText.ts";
 import { fillTarget } from "./fillTarget.ts";
 import { runNameAction } from "./nameActions.ts";
+import { runExtrasAction } from "./extrasActions.ts";
 
 export interface EditState {
   text: string;
   where: "cell" | "bar";
+  /** Started by typing a character over the cell: arrow keys then finish the edit and move (Sheets does this). */
+  quick?: boolean;
 }
 
 export interface Message { kind: "error" | "info"; text: string }
@@ -91,7 +94,7 @@ export class AppState {
       case "move": this.sel = moveSelection(this.sel, a.dRow, a.dCol, rows, cols, a.extend); return;
       case "select": this.edit = null; this.sel = selectCell(this.sel, a.row, a.col, a.extend); return;
       case "startEdit":
-        this.edit = { text: a.initial ?? this.activeCell.input, where: a.where ?? "cell" };
+        this.edit = { text: a.initial ?? this.activeCell.input, where: a.where ?? "cell", quick: a.initial !== undefined };
         return;
       case "editText": if (this.edit) this.edit.text = a.text; return;
       case "cancelEdit": this.edit = null; return;
@@ -117,6 +120,15 @@ export class AppState {
       case "defineFunction":
       case "removeFunction":
         if (runNameAction(a, this.wb, this.history)) this.libraryVersion++;
+        this.changed();
+        return;
+      case "setFormat":
+      case "setCheckbox":
+      case "setDropdown":
+      case "addRule":
+      case "removeRule":
+      case "clearExtras":
+        runExtrasAction(a, this.wb, this.history, this.selectionText);
         this.changed();
         return;
     }

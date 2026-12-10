@@ -5,6 +5,8 @@ import type { Workspaces } from "../state/workspaces.ts";
 import { buildToolbar, paintToolbar } from "./toolbar.ts";
 import { renderNamesPanel } from "./namesPanel.ts";
 import { SuggestionBox } from "./suggestionList.ts";
+import { referenceClicks } from "./wireReferenceClicks.ts";
+import { openCellMenu } from "./cellMenu.ts";
 import { el } from "./elements.ts";
 import { buildGrid, type GridDom } from "./buildGrid.ts";
 import { paintGrid } from "./paintGrid.ts";
@@ -79,7 +81,10 @@ export function mountApp(root: HTMLElement, state: AppState, ws: Workspaces | nu
   state.onChange(render);
   wireKeys(root, state, [editor, bar.input], (e) => suggestions.handleKey(e));
   for (const input of [editor, bar.input]) input.addEventListener("input", () => suggestions.update(input));
-  wireMouse(() => dom, wrap, handle, menu, state);
+  wireMouse(() => dom, wrap, handle, menu, state, {
+    refs: referenceClicks(state, editor, bar.input),
+    contextMenu: (_r, _c, x, y) => openCellMenu(state, x, y),
+  });
   wireClipboard(state, [editor, bar.input]);
   wireFormulaBar(bar.input, editor, state);
   render();

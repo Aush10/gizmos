@@ -74,6 +74,6 @@ Goal: a real grid you can click and type in, running in a browser, built from sm
 | 3 Cell extras model | done (engine 0.4, 76 tests) | journal/2026-12-10-03 |
 | 4 Grid window | done (app 0.1, 8 unit + 2 browser tests) | journal/2026-12-10-04 |
 | 5 Workspaces & names UI | done (app 0.2, 11 unit + 4 browser tests) | journal/2026-12-10-06 |
-| 6 Extras UI | next | |
-| 7 Desktop shell | | |
+| 6 Extras UI | done (app 0.3, 15 unit + 6 browser tests) | journal/2026-12-10-07 |
+| 7 Desktop shell | next | |
 | 8 Polish | | |

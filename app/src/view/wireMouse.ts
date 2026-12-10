@@ -5,12 +5,19 @@ import type { AppState } from "../state/appState.ts";
 import type { GridDom } from "./buildGrid.ts";
 import { openDropdown, closeDropdown } from "./dropdownMenu.ts";
 
+export interface MouseHooks {
+  /** Gets first look at a mousedown/drag on a cell while editing (inserting references). */
+  refs?: { down(row: number, col: number): boolean; over(row: number, col: number): boolean; up(): void };
+  /** Right-click on a cell. */
+  contextMenu?: (row: number, col: number, x: number, y: number) => void;
+}
+
 function cellOf(target: EventTarget | null): { row: number; col: number } | null {
   const td = (target as HTMLElement | null)?.closest?.("td[data-row]") as HTMLElement | null;
   return td ? { row: Number(td.dataset.row), col: Number(td.dataset.col) } : null;
 }
 
-export function wireMouse(getDom: () => GridDom, wrap: HTMLElement, handle: HTMLElement, menu: HTMLElement, state: AppState): void {
+export function wireMouse(getDom: () => GridDom, wrap: HTMLElement, handle: HTMLElement, menu: HTMLElement, state: AppState, hooks: MouseHooks = {}): void {
   let dragging: "select" | "fill" | null = null;
 
   wrap.addEventListener("mousedown", (e) => {
@@ -19,6 +26,7 @@ export function wireMouse(getDom: () => GridDom, wrap: HTMLElement, handle: HTML
     const at = cellOf(e.target);
     if (!at) return;
     closeDropdown(menu);
+    if (hooks.refs?.down(at.row, at.col)) { e.preventDefault(); return; }
     if (state.edit) state.dispatch({ type: "commitEdit", then: "stay" });
     if (state.edit) return; // the edit was refused (e.g. not allowed by a dropdown); stay on it
     state.dispatch({ type: "select", row: at.row, col: at.col, extend: e.shiftKey });
@@ -30,8 +38,9 @@ export function wireMouse(getDom: () => GridDom, wrap: HTMLElement, handle: HTML
   });
 
   wrap.addEventListener("mouseover", (e) => {
-    if (dragging !== "select") return;
     const at = cellOf(e.target);
+    if (at && hooks.refs?.over(at.row, at.col)) return;
+    if (dragging !== "select") return;
     if (at) state.dispatch({ type: "select", row: at.row, col: at.col, extend: true });
   });
 
@@ -41,6 +50,20 @@ export function wireMouse(getDom: () => GridDom, wrap: HTMLElement, handle: HTML
       if (at) state.dispatch({ type: "fill", toRow: at.row, toCol: at.col });
     }
     dragging = null;
+    hooks.refs?.up();
+  });
+
+  wrap.addEventListener("contextmenu", (e) => {
+    const at = cellOf(e.target);
+    if (!at || !hooks.contextMenu) return;
+    e.preventDefault();
+    if (state.edit) state.dispatch({ type: "commitEdit", then: "stay" });
+    // Keep a block selection if the right-click is inside it; otherwise select the clicked cell.
+    const g = state.sel;
+    const inside = at.row >= Math.min(g.active.row, g.end.row) && at.row <= Math.max(g.active.row, g.end.row)
+      && at.col >= Math.min(g.active.col, g.end.col) && at.col <= Math.max(g.active.col, g.end.col);
+    if (!inside) state.dispatch({ type: "select", row: at.row, col: at.col });
+    hooks.contextMenu(at.row, at.col, e.clientX, e.clientY);
   });
 
   wrap.addEventListener("dblclick", (e) => {
