@@ -1,0 +1,6 @@
+/* The message line under the grid. */
+.status-bar { display: flex; justify-content: space-between; gap: 8px; padding: 3px 8px; min-height: 22px;
+  border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+.status-bar .message { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.status-bar .message.error { color: var(--error); }
+.status-bar .stats { white-space: nowrap; }

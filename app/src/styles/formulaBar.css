@@ -1,0 +1,9 @@
+/* The address box and formula input above the grid. */
+.topbar { border-bottom: 1px solid var(--line); }
+.formula-bar { display: flex; align-items: center; gap: 6px; padding: 4px 6px; }
+.formula-bar .address { min-width: 48px; padding: 2px 6px; border: 1px solid var(--line); border-radius: 4px;
+  font: 12px var(--mono); color: var(--muted); text-align: center; white-space: nowrap; }
+.formula-bar .fx { color: var(--muted); font-style: italic; }
+.formula-bar .formula { flex: 1; min-width: 0; padding: 3px 6px; border: 1px solid transparent; border-radius: 4px;
+  background: transparent; color: var(--fg); font: 13px var(--mono); outline: none; }
+.formula-bar .formula:focus { border-color: var(--accent); }

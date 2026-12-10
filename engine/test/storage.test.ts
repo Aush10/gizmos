@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { Workbook, WorkspaceStore, MemoryAdapter, FolderAdapter, NamedFunctionTable } from "../src/index.ts";
+import { Workbook, WorkspaceStore, MemoryAdapter, NamedFunctionTable } from "../src/index.ts";
+import { FolderAdapter } from "../src/node.ts";
 
 function sample(): Workbook {
   const wb = new Workbook("Budget", 4, 3);

@@ -49,6 +49,8 @@ Goal: a real grid you can click and type in, running in a browser, built from sm
 
 ## Cycle 6 · Extras in the window  
 - Autofill drag handle, copy/paste, undo/redo keys, checkboxes, dropdowns, conditional colours, number formats.
+  (Fill handle, clipboard, undo keys, checkbox clicks and dropdown lists already landed in cycle 4.)
+- A cell menu (right-click) to set number format, make checkboxes, add dropdowns and colour rules.
 - Done when: unit + browser smoke tests pass. **Stable model: app 0.3.**
 
 ## Cycle 7 · Desktop shell (Windows)  
@@ -69,8 +71,8 @@ Goal: a real grid you can click and type in, running in a browser, built from sm
 | 1 Engine gaps | done (engine 0.2, 66 tests) | journal/2026-12-10-01 |
 | 2 Editing helpers | done (engine 0.3, 71 tests) | journal/2026-12-10-02 |
 | 3 Cell extras model | done (engine 0.4, 76 tests) | journal/2026-12-10-03 |
-| 4 Grid window | next | |
-| 5 Workspaces & names UI | | |
+| 4 Grid window | done (app 0.1, 8 unit + 2 browser tests) | journal/2026-12-10-04 |
+| 5 Workspaces & names UI | next | |
 | 6 Extras UI | | |
 | 7 Desktop shell | | |
 | 8 Polish | | |

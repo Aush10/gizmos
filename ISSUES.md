@@ -19,6 +19,12 @@ Format: `#N [area] title` then a line on why it matters. Closed issues move to t
 - **#8 [engine] No "number between" or "date" validation**, only list/range dropdowns. Add if wanted.
 - **#9 [engine] Conditional rules don't move when cells are cut/pasted or the grid shrinks.** Rules keep their
   typed range text. Pairs with #4.
+- **#10 [app] Clicking cells while typing a formula doesn't insert references** (Sheets inserts `A1` when you
+  click while editing a formula). Commits the edit instead. Worth doing; it's how most formulas get written.
+- **#11 [app] Arrow keys while editing move the text cursor**, even when the edit started by typing a character.
+  Sheets commits and moves in that case. Needs an "edit started by typing" flag.
+- **#12 [app] Column widths are fixed at 80px.** Resizable columns (drag the header edge), saved per workspace.
+- **#13 [app] No visible marker for copied cells** (Sheets shows marching ants).
 
 ## Closed
 
