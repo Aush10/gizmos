@@ -29,7 +29,7 @@ in the `app` folder, then open `app/dist/index.html`.
 | Copy and paste | **Ctrl+C / Ctrl+X / Ctrl+V**. Works with Sheets and Excel too |
 | Undo | **Ctrl+Z**, redo **Ctrl+Y** |
 | Formats, tick boxes, dropdowns, colours | Right-click a cell (or **Shift+F10**) |
-| Show or hide Gizmo | **Ctrl+Alt+G** from anywhere (desktop app) |
+| Show or hide Gizmo | **Ctrl+Alt+G** from anywhere (desktop app; if another app owns it, Ctrl+Alt+Shift+G or Ctrl+Alt+`) |
 | Keep it on top | 📌 in the toolbar (desktop app) |
 
 **Workspaces.** The name button at the top left switches between saved grids, makes new ones, renames and
