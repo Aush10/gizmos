@@ -27,6 +27,21 @@ Format: `#N [area] title` then a line on why it matters. Closed issues move to t
   installer. Also: Ctrl+Alt+G may clash with another app; make it configurable if so.
 - **#21 [desktop] No auto-update.** Tauri has an updater plugin; needs signing keys and a release feed.
 - **#22 [desktop] Windows installer is unsigned**, so SmartScreen will warn on first run ("More info → Run anyway").
+- **#23 [engine] Renaming a workspace breaks formulas in other workspaces.** `=S2!A1` turns into #REF! after S2 is
+  renamed, and the formula text isn't rewritten. Found in the Dec 15 engine review.
+- **#24 [engine] One bad workspace file stops every workspace from opening.** `openAll` throws on the first file
+  that fails (for example a saved named function whose name later becomes a built-in, or a cell outside the grid).
+  Skip or repair the bad file and say which one.
+- **#25 [engine] Two workspace names can save to the same file.** `a/b` and `a_b` both become `a_b.gizmo.json`, and
+  `Budget`/`budget` clash on Windows. The second save silently overwrites the first.
+- **#26 [engine] Typed money like `$1,200.50` is stored as text**, so `=A1+1` gives #VALUE!. Sheets reads it as a
+  number. `VALUE("$5")` and `VALUE("1,000")` also fail.
+- **#27 [engine] `=0.1+0.2=0.3` is FALSE.** Sheets compares at 15 significant digits and says TRUE.
+- **#28 [engine] Results of date maths lose the date look.** `=A1+1` where A1 is a date shows 46366, not 12/10/2026.
+- **#29 [engine] Missing common functions:** NA, CHOOSE, SWITCH, ROW, COLUMN, MEDIAN, PROPER, REPT, SPLIT.
+  Whole-column ranges (`A:A`, `A1:A`) are a parse error.
+- **#30 [engine] A very long reference chain (1,000+ cells) throws a JS stack overflow** instead of an error value.
+  Unlikely in a small grid; worth a guard so the app never crashes.
 
 ## Closed
 
