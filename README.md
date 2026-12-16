@@ -87,3 +87,7 @@ split into many small files, each named for the one thing it does.
 ## Credits
 
 Designed by Aush. Built with [Claude](https://claude.ai) by Anthropic.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
