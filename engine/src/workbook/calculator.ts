@@ -1,0 +1,142 @@
+// Works out cell values for one snapshot of a workbook. Results are cached until the workbook
+// changes, and circular references are caught. This is the EvalContext the evaluator talks to.
+
+import type { Value } from "../values/valueTypes.ts";
+import type { EvalContext } from "../evaluator/evalContext.ts";
+import type { Workbook } from "./workbook.ts";
+import { ArrayValue } from "../values/arrayValue.ts";
+import { LambdaValue } from "../values/lambdaValue.ts";
+import { err, ErrorValue } from "../values/errorValue.ts";
+import { toScalar } from "../coerce/toScalar.ts";
+import { toA1 } from "../parser/cellAddress.ts";
+import { evaluate } from "../evaluator/evaluate.ts";
+import { checkSpill, spilledValueAt } from "./spill.ts";
+import { resolveSpillConflict } from "./spillConflict.ts";
+
+export class Calculator implements EvalContext {
+  wb: Workbook;
+  callDepth = 0;
+  /** The linked-sheets version this snapshot was built for (see sheetLinks.ts). */
+  linkVersion: number;
+  private results = new Map<string, Value>();
+  private inProgress = new Set<string>();
+  private namesInProgress = new Set<string>();
+  private finals = new Map<string, Value>();
+  private checkingConflicts = new Set<string>();
+
+  constructor(wb: Workbook) {
+    this.wb = wb;
+    this.linkVersion = wb.links?.version ?? 0;
+  }
+
+  random(): number {
+    return this.wb.random();
+  }
+
+  now(): Date {
+    return this.wb.now();
+  }
+
+  /** The value a reference to this cell sees. */
+  getCell(row: number, col: number, sheet?: string): Value {
+    if (sheet) {
+      const target = this.sheetCalculator(sheet);
+      if (target !== this) return target instanceof ErrorValue ? target : target.getCell(row, col);
+    }
+    if (row >= this.wb.rows || col >= this.wb.cols) {
+      return err("#REF!", `${toA1(row, col)} is outside the ${this.wb.rows}x${this.wb.cols} grid`);
+    }
+    const entry = this.wb.entryAt(row, col);
+    if (entry?.kind === "value") return entry.value;
+    if (entry?.kind === "badFormula") return entry.error;
+    if (entry?.kind === "formula") return toScalar(this.finalResultAt(row, col));
+    return this.spillAt(row, col) ?? null;
+  }
+
+  getRange(r1: number, c1: number, r2: number, c2: number, sheet?: string): Value {
+    if (sheet) {
+      const target = this.sheetCalculator(sheet);
+      if (target !== this) return target instanceof ErrorValue ? target : target.getRange(r1, c1, r2, c2);
+    }
+    if (r2 >= this.wb.rows || c2 >= this.wb.cols) {
+      return err("#REF!", `${toA1(r1, c1)}:${toA1(r2, c2)} goes outside the ${this.wb.rows}x${this.wb.cols} grid`);
+    }
+    return ArrayValue.fill(r2 - r1 + 1, c2 - c1 + 1, (r, c) => toScalar(this.getCell(r1 + r, c1 + c)));
+  }
+
+  /** Full result of the formula in a cell (may be an array that spills). */
+  resultAt(row: number, col: number): Value {
+    const key = toA1(row, col);
+    const cached = this.results.get(key);
+    if (cached !== undefined) return cached;
+    if (this.inProgress.has(key)) return err("#REF!", `Circular dependency detected involving ${key}`);
+    const entry = this.wb.entryAt(row, col);
+    if (entry?.kind !== "formula") return null;
+
+    this.inProgress.add(key);
+    let result: Value;
+    try {
+      result = evaluate(entry.ast, this);
+    } finally {
+      this.inProgress.delete(key);
+    }
+    if (result instanceof LambdaValue) result = err("#VALUE!", "A LAMBDA needs arguments, e.g. LAMBDA(x, x*2)(5)");
+    result = checkSpill(result, row, col, this.wb);
+    this.results.set(key, result);
+    return result;
+  }
+
+  /** A formula's result after checking its spill doesn't overlap an earlier formula's spill. */
+  finalResultAt(row: number, col: number): Value {
+    const key = toA1(row, col);
+    const cached = this.finals.get(key);
+    if (cached !== undefined) return cached;
+    const raw = this.resultAt(row, col);
+    // A conflict check that loops back to itself keeps the plain result (first one wins).
+    if (this.checkingConflicts.has(key)) return raw;
+    this.checkingConflicts.add(key);
+    let result: Value;
+    try {
+      result = resolveSpillConflict(raw, row, col, {
+        formulaCells: () => this.wb.formulaCells(),
+        rawResult: (r, c) => this.resultAt(r, c),
+      });
+    } finally {
+      this.checkingConflicts.delete(key);
+    }
+    this.finals.set(key, result);
+    return result;
+  }
+
+  /** Value spilled into an empty cell by a formula above/left of it, if any. */
+  spillAt(row: number, col: number): Value | undefined {
+    for (const f of this.wb.formulaCells()) {
+      if (f.row > row || f.col > col || (f.row === row && f.col === col)) continue;
+      const v = spilledValueAt(this.finalResultAt(f.row, f.col), f.row, f.col, row, col);
+      if (v !== undefined) return v;
+    }
+    return undefined;
+  }
+
+  /** The calculator for another linked sheet (or this one if the name is our own). */
+  private sheetCalculator(name: string): Calculator | ErrorValue {
+    if (name.toUpperCase() === this.wb.name.toUpperCase()) return this;
+    const other = this.wb.links?.get(name);
+    return other ? other.calculator() : err("#REF!", `Unresolved sheet name '${name}'`);
+  }
+
+  resolveName(name: string): Value | undefined {
+    const range = this.wb.namedRanges.get(name);
+    if (range) {
+      const key = range.name.toUpperCase();
+      if (this.namesInProgress.has(key)) return err("#REF!", `Named range ${range.name} refers to itself`);
+      this.namesInProgress.add(key);
+      try {
+        return evaluate(range.ast, this);
+      } finally {
+        this.namesInProgress.delete(key);
+      }
+    }
+    return this.wb.namedFunctions.toLambda(name) ?? this.wb.library?.toLambda(name);
+  }
+}

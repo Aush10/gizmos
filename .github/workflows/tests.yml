@@ -1,0 +1,20 @@
+# Runs every test on each push and pull request: engine, app, and the app in headless Chrome.
+name: Tests
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Engine
+        working-directory: engine
+        run: npm ci && npm test && npx tsc --noEmit
+      - name: App
+        working-directory: app
+        run: npm ci && npm test && npx tsc --noEmit
+      - name: App in Chrome
+        working-directory: app
+        run: npm run smoke

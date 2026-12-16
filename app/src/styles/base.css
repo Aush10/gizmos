@@ -1,0 +1,13 @@
+/* Colours and fonts for the whole window. Dark mode follows the system setting. */
+:root {
+  --bg: #ffffff; --fg: #1f1f1f; --muted: #6b6b6b; --line: #dadce0; --head: #f3f4f6;
+  --accent: #1a73e8; --accent-soft: rgba(26, 115, 232, 0.12); --error: #c5221f; --warn: #b06000;
+  --font: system-ui, "Segoe UI", Roboto, sans-serif; --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #1e1f22; --fg: #e8eaed; --muted: #9aa0a6; --line: #3c4043; --head: #2a2b2f;
+          --accent: #8ab4f8; --accent-soft: rgba(138, 180, 248, 0.16); --error: #f28b82; --warn: #fdd663; }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); font: 13px/1.3 var(--font); }
+.gizmo { display: flex; flex-direction: column; height: 100vh; }

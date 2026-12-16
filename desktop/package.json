@@ -1,0 +1,15 @@
+{
+  "name": "gizmo-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Gizmo as a desktop app (Tauri). Wraps the web app in ../app.",
+  "scripts": {
+    "tauri": "tauri",
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "check": "cd src-tauri && cargo check"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.9.0"
+  }
+}
