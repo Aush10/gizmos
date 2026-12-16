@@ -24,7 +24,7 @@ Format: `#N [area] title` then a line on why it matters. Closed issues move to t
   still works; showing the formatted text would look nicer.
 - **#18 [app] Inserted references aren't colour-highlighted** in the grid like Sheets does. Nice to have.
 - **#20 [desktop] Hotkey, pin and remembered window position are untested on Windows.** Needs a manual run of the
-  installer. Also: Ctrl+Alt+G may clash with another app; make it configurable if so.
+  installer. Ctrl+Alt+G did clash with another app on the first Windows install and crashed Gizmo at launch; it now falls back to Ctrl+Alt+Shift+G or Ctrl+Alt+` and never blocks startup. A setting to pick your own key is still open.
 - **#21 [desktop] No auto-update.** Tauri has an updater plugin; needs signing keys and a release feed.
 - **#22 [desktop] Windows installer is unsigned**, so SmartScreen will warn on first run ("More info → Run anyway").
 - **#23 [engine] Renaming a workspace breaks formulas in other workspaces.** `=S2!A1` turns into #REF! after S2 is
