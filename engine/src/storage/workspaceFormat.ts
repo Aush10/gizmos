@@ -4,6 +4,7 @@ import { Workbook } from "../workbook/workbook.ts";
 import type { NamedFunctionTable } from "../workbook/namedFunctions.ts";
 import type { CellExtras } from "../extras/cellExtras.ts";
 import type { ConditionalRule } from "../extras/conditionalFormats.ts";
+import { defaultIteration, type IterationSettings } from "../workbook/iterationSettings.ts";
 import { parseA1 } from "../parser/cellAddress.ts";
 
 export const WORKSPACE_FORMAT = "gizmo-workspace";
@@ -26,6 +27,8 @@ export interface WorkspaceFile {
   /** Address -> number format / checkbox / dropdown. */
   extras?: Record<string, CellExtras>;
   conditionalFormats?: ConditionalRule[];
+  /** Iterative calculation settings (older files without it open with it off). */
+  iteration?: IterationSettings;
 }
 
 export function workbookToFile(wb: Workbook): WorkspaceFile {
@@ -40,6 +43,7 @@ export function workbookToFile(wb: Workbook): WorkspaceFile {
     namedFunctions: wb.namedFunctions.list().map(({ name, params, body, description }) => ({ name, params, body, description })),
     extras: wb.extras.toRecord(),
     conditionalFormats: wb.conditionalFormats.list(),
+    iteration: { ...wb.iteration },
   };
 }
 
@@ -63,4 +67,5 @@ export function loadExtras(wb: Workbook, f: WorkspaceFile): void {
     if (p && p.row < wb.rows && p.col < wb.cols) wb.extras.set(p.row, p.col, e);
   }
   wb.conditionalFormats.replaceAll(f.conditionalFormats ?? []);
+  wb.setIteration(f.iteration ?? defaultIteration());
 }

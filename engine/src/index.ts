@@ -4,6 +4,7 @@
 export { Workbook, MAX_ROWS, MAX_COLS } from "./workbook/workbook.ts";
 export type { CellView } from "./workbook/gridView.ts";
 export { SheetLinks } from "./workbook/sheetLinks.ts";
+export { MAX_ITERATIONS, DEFAULT_ITERATIONS, type IterationSettings } from "./workbook/iterationSettings.ts";
 export { NamedFunctionTable } from "./workbook/namedFunctions.ts";
 export { WorkspaceStore } from "./storage/workspaceStore.ts";
 export { MemoryAdapter } from "./storage/memoryAdapter.ts";
