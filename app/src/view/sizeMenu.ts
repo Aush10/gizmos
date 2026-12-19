@@ -1,9 +1,10 @@
-// The grid-size button ("5×5"). Its panel sets rows and columns.
+// The grid-size button ("5×5"). Its panel sets rows and columns, and iterative calculation.
 
 import type { AppState } from "../state/appState.ts";
 import { MAX_ROWS, MAX_COLS } from "../engine.ts";
 import { el } from "./elements.ts";
 import { openPopover } from "./popover.ts";
+import { buildIterationForm } from "./iterationForm.ts";
 
 export function openSizeMenu(button: HTMLElement, state: AppState): void {
   openPopover(button, (panel, close) => {
@@ -26,6 +27,6 @@ export function openSizeMenu(button: HTMLElement, state: AppState): void {
       if (state.message?.kind === "error") error.textContent = state.message.text;
       else close();
     });
-    panel.appendChild(form);
+    panel.append(form, buildIterationForm(state));
   }, "size-menu");
 }

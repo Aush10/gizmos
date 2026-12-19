@@ -1,0 +1,40 @@
+// Iterative calculation: when formulas loop back on themselves, recalculate the whole grid
+// a few times. Each pass, a cell that is still being worked out reads its value from the
+// pass before (0 on the first pass). Stops at the iteration limit or once values settle.
+
+import type { Workbook } from "./workbook.ts";
+import type { Value } from "../values/valueTypes.ts";
+import { Calculator } from "./calculator.ts";
+import { toScalar } from "../coerce/toScalar.ts";
+import { ErrorValue } from "../values/errorValue.ts";
+
+/** Runs the passes. `install` makes each pass the workbook's current calculator while it runs. */
+export function iterate(wb: Workbook, install: (calc: Calculator) => void): void {
+  const { maxIterations, threshold } = wb.iteration;
+  let calc = new Calculator(wb);
+  install(calc);
+  let values = calc.computeAll();
+  for (let pass = 1; pass < maxIterations && calc.hitCycle; pass++) {
+    const next = new Calculator(wb, values);
+    install(next);
+    const nextValues = next.computeAll();
+    const settled = hasSettled(values, nextValues, threshold);
+    calc = next;
+    values = nextValues;
+    if (settled) break;
+  }
+}
+
+/** True when no cell changed by more than the threshold between two passes. */
+export function hasSettled(before: Map<string, Value>, after: Map<string, Value>, threshold: number): boolean {
+  for (const [key, v] of after) {
+    const a = toScalar(before.get(key) ?? null);
+    const b = toScalar(v);
+    if (typeof a === "number" && typeof b === "number") {
+      if (Math.abs(a - b) > threshold) return false;
+    } else if (a instanceof ErrorValue && b instanceof ErrorValue) {
+      if (a.code !== b.code) return false;
+    } else if (a !== b) return false;
+  }
+  return true;
+}

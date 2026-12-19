@@ -22,6 +22,7 @@ export type Action =
   | { type: "fill"; toRow: number; toCol: number }
   | { type: "resize"; rows: number; cols: number }
   | { type: "recalc" }
+  | { type: "setIteration"; enabled: boolean; maxIterations: number }
   | { type: "dismissMessage" }
   | { type: "showMessage"; kind: "error" | "info"; text: string }
   | NameAction

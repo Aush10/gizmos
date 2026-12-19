@@ -11,6 +11,8 @@ import { parseCellInput, type CellEntry } from "./cellInput.ts";
 import { NamedRangeTable } from "./namedRanges.ts";
 import { NamedFunctionTable } from "./namedFunctions.ts";
 import { Calculator } from "./calculator.ts";
+import { iterate } from "./iterate.ts";
+import { checkIteration, defaultIteration, type IterationSettings } from "./iterationSettings.ts";
 import { buildGridView, type CellView } from "./gridView.ts";
 import type { SheetLinks } from "./sheetLinks.ts";
 import { ExtrasTable } from "../extras/extrasTable.ts";
@@ -40,6 +42,8 @@ export class Workbook {
   extras = new ExtrasTable(() => this.changed());
   /** Conditional formatting rules (first match wins). */
   conditionalFormats = new ConditionalFormatList(() => this.changed());
+  /** Iterative calculation (off by default: loops show #REF!). Change with setIteration. */
+  iteration: IterationSettings = defaultIteration();
   private cells = new Map<string, CellEntry>();
   private calc: Calculator | null = null;
 
@@ -141,6 +145,14 @@ export class Workbook {
     this.changed();
   }
 
+  // ---- iterative calculation ----
+
+  /** Turns iterative calculation on/off or changes its limit, e.g. { enabled: true, maxIterations: 3 }. */
+  setIteration(settings: Partial<IterationSettings>): void {
+    this.iteration = checkIteration({ ...this.iteration, ...settings });
+    this.changed();
+  }
+
   // ---- names ----
 
   defineNamedRange(name: string, refersTo: string, description = ""): void {
@@ -190,8 +202,11 @@ export class Workbook {
 
   /** Current calculation snapshot; rebuilt after any change here or in a linked sheet. */
   calculator(): Calculator {
-    if (!this.calc || this.calc.linkVersion !== (this.links?.version ?? 0)) this.calc = new Calculator(this);
-    return this.calc;
+    if (!this.calc || this.calc.linkVersion !== (this.links?.version ?? 0)) {
+      if (this.iteration.enabled) iterate(this, (c) => (this.calc = c));
+      else this.calc = new Calculator(this);
+    }
+    return this.calc!;
   }
 
   /** Renames the workspace (and updates how other sheets refer to it). */

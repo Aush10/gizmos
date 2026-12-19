@@ -34,6 +34,7 @@ export async function runCommand(line: string, s: Session): Promise<string> {
     case "help": return HELP;
     case "show": return printGrid(s.wb);
     case "recalc": s.wb.recalculate(); return printGrid(s.wb);
+    case "iterate": return iterateCommand(s, rest);
     case "size": {
       const m = SIZE.exec(rest);
       if (!m) return "Usage: size 6x8";
@@ -92,6 +93,16 @@ export async function runCommand(line: string, s: Session): Promise<string> {
       return `Deleted "${rest}"`;
   }
   return `Unknown command "${word}". Type help for the list.`;
+}
+
+function iterateCommand(s: Session, rest: string): string {
+  const m = /^(on|off)?\s*(\d+)?$/i.exec(rest);
+  if (!m) return "Usage: iterate on 3  |  iterate off";
+  const enabled = m[1] ? m[1].toLowerCase() === "on" : s.wb.iteration.enabled;
+  const maxIterations = m[2] ? Number(m[2]) : s.wb.iteration.maxIterations;
+  historyFor(s).record("Iterative calculation", () => s.wb.setIteration({ enabled, maxIterations }));
+  const it = s.wb.iteration;
+  return it.enabled ? `Iterative calculation on, up to ${it.maxIterations} iterations` : "Iterative calculation off";
 }
 
 function cellCommand(s: Session, address: string, input: string): string {

@@ -120,6 +120,9 @@ export class AppState {
         this.sel = clampSelection(this.sel, a.rows, a.cols);
         return;
       case "recalc": this.wb.recalculate(); this.changed(); return;
+      case "setIteration":
+        this.record("Iterative calculation", () => this.wb.setIteration({ enabled: a.enabled, maxIterations: a.maxIterations }));
+        return;
       case "dismissMessage": this.message = null; return;
       case "showMessage": this.message = { kind: a.kind, text: a.text }; return;
       case "defineName":

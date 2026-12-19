@@ -1,5 +1,6 @@
 // Works out cell values for one snapshot of a workbook. Results are cached until the workbook
-// changes, and circular references are caught. This is the EvalContext the evaluator talks to.
+// changes, and circular references are caught (or, with iterative calculation on, read from
+// the previous pass; see iterate.ts). This is the EvalContext the evaluator talks to.
 
 import type { Value } from "../values/valueTypes.ts";
 import type { EvalContext } from "../evaluator/evalContext.ts";
@@ -18,14 +19,19 @@ export class Calculator implements EvalContext {
   callDepth = 0;
   /** The linked-sheets version this snapshot was built for (see sheetLinks.ts). */
   linkVersion: number;
+  /** True once a formula looped back on itself during this pass (iterative calculation only). */
+  hitCycle = false;
+  /** Results from the previous iterative pass, read by formulas that loop back on themselves. */
+  private previous: ReadonlyMap<string, Value> | null;
   private results = new Map<string, Value>();
   private inProgress = new Set<string>();
   private namesInProgress = new Set<string>();
   private finals = new Map<string, Value>();
   private checkingConflicts = new Set<string>();
 
-  constructor(wb: Workbook) {
+  constructor(wb: Workbook, previous: ReadonlyMap<string, Value> | null = null) {
     this.wb = wb;
+    this.previous = previous;
     this.linkVersion = wb.links?.version ?? 0;
   }
 
@@ -69,7 +75,7 @@ export class Calculator implements EvalContext {
     const key = toA1(row, col);
     const cached = this.results.get(key);
     if (cached !== undefined) return cached;
-    if (this.inProgress.has(key)) return err("#REF!", `Circular dependency detected involving ${key}`);
+    if (this.inProgress.has(key)) return this.loopValue(key);
     const entry = this.wb.entryAt(row, col);
     if (entry?.kind !== "formula") return null;
 
@@ -91,6 +97,8 @@ export class Calculator implements EvalContext {
     const key = toA1(row, col);
     const cached = this.finals.get(key);
     if (cached !== undefined) return cached;
+    // Looping back into a cell still being worked out: don't cache the stand-in value.
+    if (this.inProgress.has(key)) return this.loopValue(key);
     const raw = this.resultAt(row, col);
     // A conflict check that loops back to itself keeps the plain result (first one wins).
     if (this.checkingConflicts.has(key)) return raw;
@@ -106,6 +114,20 @@ export class Calculator implements EvalContext {
     }
     this.finals.set(key, result);
     return result;
+  }
+
+  /** Every formula cell's final result, worked out now (used between iterative passes). */
+  computeAll(): Map<string, Value> {
+    const out = new Map<string, Value>();
+    for (const f of this.wb.formulaCells()) out.set(toA1(f.row, f.col), this.finalResultAt(f.row, f.col));
+    return out;
+  }
+
+  /** What a formula sees when it loops back to a cell still being worked out. */
+  private loopValue(key: string): Value {
+    if (!this.wb.iteration.enabled) return err("#REF!", `Circular dependency detected involving ${key}`);
+    this.hitCycle = true;
+    return this.previous?.get(key) ?? 0;
   }
 
   /** Value spilled into an empty cell by a formula above/left of it, if any. */
