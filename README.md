@@ -48,7 +48,7 @@ The `5×5` button changes the grid size.
 **Saving** is automatic. The desktop app keeps each workspace as a file in **Documents\Gizmo**.
 
 **Loops (iterative calculation).** Normally a formula that refers back to itself, like `=A1+1` in A1, shows
-`#REF!`. Click the `5×5` button and tick *Iterative calculation* to let it run instead: Gizmo recalculates the
+`#REF!`. Click the `5×5` button and tick *Iterative calc* at the bottom to let it run instead: Gizmo recalculates the
 loop up to 3 times (you can set 1 to 5), starting from 0, and stops early once the numbers stop changing by
 more than 0.05. The setting is saved with each workspace.
 

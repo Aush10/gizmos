@@ -125,7 +125,9 @@ export class Calculator implements EvalContext {
 
   /** What a formula sees when it loops back to a cell still being worked out. */
   private loopValue(key: string): Value {
-    if (!this.wb.iteration.enabled) return err("#REF!", `Circular dependency detected involving ${key}`);
+    if (!this.wb.iteration.enabled) {
+      return err("#REF!", `Circular dependency detected involving ${key}. To allow loops, turn on Iterative calc under the grid-size button`);
+    }
     this.hitCycle = true;
     return this.previous?.get(key) ?? 0;
   }
