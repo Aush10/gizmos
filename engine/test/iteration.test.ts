@@ -59,3 +59,28 @@ test("iteration settings are saved with the workspace", () => {
   delete old.iteration;
   assert.equal(workbookFromFile(old).iteration.enabled, false);
 });
+
+test("IT(...) lets one formula loop without the workspace setting", () => {
+  const wb = makeBook({ C1: "=IT(IF(C1=C1, C1+1, C1))" });
+  assert.equal(wb.iteration.enabled, false);
+  assert.equal(wb.getValue("C1"), 3);
+  wb.setCell("C1", "=IT(C1+1, 5)");
+  assert.equal(wb.getValue("C1"), 5);
+  wb.setCell("C1", "=iterate(C1+2, 2)");
+  assert.equal(wb.getValue("C1"), 4);
+});
+
+test("IT on any cell in a loop allows the whole loop; other loops still error", () => {
+  const wb = makeBook({ A1: "=B1", B1: "=IT(A1+1)", D1: "=D1+1" });
+  assert.equal(wb.getValue("A1"), 3);
+  assert.equal(wb.getValue("B1"), 3);
+  assert.equal(wb.getDisplay("D1"), "#REF!");
+  assert.match(wb.explain("D1")!, /IT\(/);
+});
+
+test("IT without a loop just returns its value, and times must be 1 to 5", () => {
+  const wb = makeBook({ A1: "=IT(2+3)", A2: "=IT(1, 6)", A3: "=IT(1, 1.5)" });
+  assert.equal(wb.getValue("A1"), 5);
+  assert.equal(wb.getDisplay("A2"), "#VALUE!");
+  assert.equal(wb.getDisplay("A3"), "#VALUE!");
+});

@@ -1,5 +1,5 @@
-// Iterative calculation: when formulas loop back on themselves, recalculate the whole grid
-// a few times. Each pass, a cell that is still being worked out reads its value from the
+// Iterative calculation: when formulas loop back on themselves (allowed by IT(...) or the
+// workspace setting), recalculate the whole grid a few times. Each pass, a cell that is still being worked out reads its value from the
 // pass before (0 on the first pass). Stops at the iteration limit or once values settle.
 
 import type { Workbook } from "./workbook.ts";
@@ -10,11 +10,13 @@ import { ErrorValue } from "../values/errorValue.ts";
 
 /** Runs the passes. `install` makes each pass the workbook's current calculator while it runs. */
 export function iterate(wb: Workbook, install: (calc: Calculator) => void): void {
-  const { maxIterations, threshold } = wb.iteration;
+  const { threshold } = wb.iteration;
   let calc = new Calculator(wb);
   install(calc);
   let values = calc.computeAll();
-  for (let pass = 1; pass < maxIterations && calc.hitCycle; pass++) {
+  // The first pass finds the loops and how many passes they ask for.
+  const passes = calc.passesWanted;
+  for (let pass = 1; pass < passes && calc.hitCycle; pass++) {
     const next = new Calculator(wb, values);
     install(next);
     const nextValues = next.computeAll();

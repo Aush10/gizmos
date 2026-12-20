@@ -50,9 +50,9 @@ data bars (a bar behind each number, longest for the biggest, so a column of num
 **Saving** is automatic. The desktop app keeps each workspace as a file in **Documents\Gizmo**.
 
 **Loops (iterative calculation).** Normally a formula that refers back to itself, like `=A1+1` in A1, shows
-`#REF!`. Click the `5×5` button and tick *Iterative calculation* to let it run instead: Gizmo recalculates the
-loop up to 3 times (you can set 1 to 5), starting from 0, and stops early once the numbers stop changing by
-more than 0.05. The setting is saved with each workspace.
+`#REF!`. To let one formula loop, wrap it in `IT`: `=IT(A1+1)` recalculates the loop 3 times, `=IT(A1+1, 5)`
+up to 5. To let every loop in a workspace run, click the `5×5` button and tick *Iterative calc* at the bottom.
+Loops start from 0 and stop early once the numbers stop changing by more than 0.05.
 
 **Errors explain themselves.** Select a cell showing `#REF!` or `#DIV/0!` and the bottom bar says why.
 
@@ -64,7 +64,7 @@ more than 0.05. The setting is saved with each workspace.
 | Rounding | `ROUND` `ROUNDUP` `ROUNDDOWN` `INT` |
 | Random | `RAND` `RANDBETWEEN` `RANDARRAY` |
 | Conditional math | `COUNTIF` `COUNTIFS` `SUMIF` `SUMIFS` `AVERAGEIF` `AVERAGEIFS` `COUNTBLANK` |
-| Logic | `IF` `IFS` `IFERROR` `IFNA` `AND` `OR` `NOT` `XOR` `NOR`* `XNOR`* |
+| Logic | `IF` `IFS` `IFERROR` `IFNA` `AND` `OR` `NOT` `XOR` `NOR`* `XNOR`* `IT`* (`ITERATE`*) |
 | Checks | `ISERROR` `ISNA` `ISBLANK` `ISNUMBER` `ISTEXT` |
 | Text | `&` `LEN` `LEFT` `RIGHT` `MID` `FIND` `SEARCH` `SUBSTITUTE` `UPPER` `LOWER` `TRIM` `VALUE` `TO_TEXT` `TEXT` `CONCATENATE` `TEXTJOIN` `HYPERLINK` |
 | Regex | `REGEXMATCH` `REGEXEXTRACT` `REGEXREPLACE` |
@@ -73,7 +73,7 @@ more than 0.05. The setting is saved with each workspace.
 | LAMBDA | `LAMBDA` `LET` `MAP` `REDUCE` `SCAN` `MAKEARRAY` `BYROW` `BYCOL` |
 | Dates | `TODAY` `NOW` `DATE` `DATEVALUE` `DAY` `MONTH` `YEAR` `WEEKDAY` `DAYS` `DAYS360` `EDATE` `EOMONTH` `DATEDIF` |
 
-\* `NOR` and `XNOR` aren't in Google Sheets; they're Gizmo extras.
+\* `NOR`, `XNOR` and `IT`/`ITERATE` aren't in Google Sheets; they're Gizmo extras.
 
 Small differences from Sheets: every formula already works on whole ranges (so `ARRAYFORMULA` is optional),
 dates typed as `2026-12-09` or `12/9/2026` are read as dates, and named ranges can hold a value or formula.
