@@ -50,3 +50,5 @@ button.icon { border: 0; background: none; cursor: pointer; color: var(--muted);
 .menu-item:focus { outline: none; background: var(--accent-soft); }
 .pin-button { margin-left: auto; }
 .name-row code.editable { cursor: pointer; } .name-row code.editable:hover { text-decoration: underline; }
+.iteration-form { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 6px; }
+.iteration-form .iteration-toggle { display: flex; align-items: center; gap: 4px; color: inherit; font-size: 12px; }

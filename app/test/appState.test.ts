@@ -124,3 +124,17 @@ test("shift-extending keeps the active cell where it was (like Sheets)", () => {
   s.dispatch({ type: "move", dRow: 1, dCol: 0 });
   assert.equal(s.selectionText, "B3");
 });
+
+test("iterative calculation can be turned on, limited to 5, and undone", () => {
+  const s = fresh();
+  type(s, "=A1+1");
+  assert.equal(s.grid[0][0].display, "#REF!");
+  s.dispatch({ type: "setIteration", enabled: true, maxIterations: 3 });
+  assert.equal(s.grid[0][0].display, "3");
+  s.dispatch({ type: "setIteration", enabled: true, maxIterations: 9 });
+  assert.equal(s.message?.kind, "error");
+  assert.equal(s.wb.iteration.maxIterations, 3);
+  s.dispatch({ type: "undo" });
+  assert.equal(s.wb.iteration.enabled, false);
+  assert.equal(s.grid[0][0].display, "#REF!");
+});

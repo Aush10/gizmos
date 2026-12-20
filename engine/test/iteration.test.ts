@@ -1,0 +1,61 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { makeBook } from "./helpers/calc.ts";
+import { workbookFromFile, workbookToFile } from "../src/storage/workspaceFormat.ts";
+
+test("loops still show #REF! when iterative calculation is off", () => {
+  const wb = makeBook({ A1: "=A1+1" });
+  assert.equal(wb.getDisplay("A1"), "#REF!");
+  assert.match(wb.explain("A1")!, /Circular/);
+});
+
+test("a cell that adds to itself runs once per iteration", () => {
+  const wb = makeBook({ A1: "=A1+1" });
+  wb.setIteration({ enabled: true, maxIterations: 3, threshold: 0 });
+  assert.equal(wb.getValue("A1"), 3);
+  wb.setIteration({ maxIterations: 5 });
+  assert.equal(wb.getValue("A1"), 5);
+});
+
+test("default limit is 3 and can't go above 5", () => {
+  const wb = makeBook({ A1: "=A1+1" });
+  wb.setIteration({ enabled: true, threshold: 0 });
+  assert.equal(wb.iteration.maxIterations, 3);
+  assert.equal(wb.getValue("A1"), 3);
+  assert.throws(() => wb.setIteration({ maxIterations: 6 }), /1 to 5/);
+  assert.throws(() => wb.setIteration({ maxIterations: 0 }), /1 to 5/);
+});
+
+test("a loop through two cells converges toward its answer", () => {
+  // B1 = A1/2 + 10, A1 = B1 → settles at 20.
+  const wb = makeBook({ A1: "=B1", B1: "=A1/2+10" });
+  wb.setIteration({ enabled: true, maxIterations: 5, threshold: 0 });
+  const a = wb.getValue("A1") as number;
+  assert.ok(Math.abs(a - 20) < 2, `A1 = ${a}`);
+});
+
+test("stops early once values settle under the threshold", () => {
+  const wb = makeBook({ A1: "=MIN(A1+1, 2)" });
+  wb.setIteration({ enabled: true, maxIterations: 5 });
+  assert.equal(wb.getValue("A1"), 2);
+});
+
+test("cells outside the loop are unaffected and still update", () => {
+  const wb = makeBook({ A1: "=A1+B1", B1: "10", C1: "=B1*2" });
+  wb.setIteration({ enabled: true, maxIterations: 2, threshold: 0 });
+  assert.equal(wb.getValue("A1"), 20);
+  assert.equal(wb.getValue("C1"), 20);
+  wb.setCell("B1", "1");
+  assert.equal(wb.getValue("A1"), 2);
+});
+
+test("iteration settings are saved with the workspace", () => {
+  const wb = makeBook({ A1: "=A1+1" });
+  wb.setIteration({ enabled: true, maxIterations: 4, threshold: 0 });
+  const back = workbookFromFile(JSON.parse(JSON.stringify(workbookToFile(wb))));
+  assert.deepEqual(back.iteration, { enabled: true, maxIterations: 4, threshold: 0 });
+  assert.equal(back.getValue("A1"), 4);
+  const old = workbookToFile(wb);
+  delete old.iteration;
+  assert.equal(workbookFromFile(old).iteration.enabled, false);
+});

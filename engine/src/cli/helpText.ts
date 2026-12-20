@@ -27,6 +27,7 @@ export const HELP = `
   checkbox A1:A5        make tick boxes ("off" to remove);  tick A1  ticks/unticks
   dropdown B1 Yes,No    dropdown list (add "warn" to allow other values); dropdown B1 range D1:D9
   color A1:A5 >10 red   conditional colour (>x <x =x contains:x formula:A1>B1 empty notempty)
+  iterate on 3          let formulas loop back on themselves, recalculating up to 3 times (max 5); iterate off
   recalc                re-roll random numbers
   quit
 `;
