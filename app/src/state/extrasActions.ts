@@ -1,4 +1,4 @@
-// Number formats, checkboxes, dropdowns and colour rules, applied to the selected cells from the window.
+// Number formats, checkboxes, dropdowns, colour rules and data bars, applied to the selected cells from the window.
 // Every one of them goes through undo.
 
 import {
@@ -27,11 +27,11 @@ export function runExtrasAction(a: ExtrasAction, wb: Workbook, history: EditHist
       history.record(`Dropdown ${range}`, () => setDropdown(wb, range, a.rule));
       return;
     case "addRule":
-      history.record(`Colour rule ${a.rule.range ?? range}`, () =>
+      history.record(`${a.rule.type === "dataBar" ? "Data bars" : "Colour rule"} ${a.rule.range ?? range}`, () =>
         wb.conditionalFormats.add({ ...a.rule, range: a.rule.range ?? range }));
       return;
     case "removeRule":
-      history.record("Remove colour rule", () => wb.conditionalFormats.remove(a.index));
+      history.record(wb.conditionalFormats.rules[a.index]?.type === "dataBar" ? "Remove data bars" : "Remove colour rule", () => wb.conditionalFormats.remove(a.index));
       return;
     case "clearExtras":
       history.record(`Clear formatting ${range}`, () => wb.extras.clear(range));

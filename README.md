@@ -34,7 +34,8 @@ in the `app` folder, then open `app/dist/index.html`.
 
 **Workspaces.** The name button at the top left switches between saved grids, makes new ones, renames and
 deletes them. Formulas can read other workspaces: `=Budget!B2` or `='My Trip'!A1:A5`.
-The `5×5` button changes the grid size.
+The `5×5` button changes the grid size. If a formula's result spills past the edge (like `=SEQUENCE(8)` in a
+5-row grid), the grid grows to fit it, up to 50 rows by 26 columns. One Ctrl+Z undoes both.
 
 **Names.** The *Names* button opens a panel for:
 - **Named ranges:** `prices = A1:A5` or `vat = 0.2`, then `=SUM(prices)*vat`.
@@ -43,7 +44,8 @@ The `5×5` button changes the grid size.
 
 **Cell extras** (right-click): number formats (percent, currency, date, time, or a code like `0.00` or
 `yyyy-mm-dd`), tick boxes (they hold TRUE/FALSE, so `=COUNTIF(B2:B9, TRUE)` counts ticks), dropdown lists
-(from a list you type or a range), and colour rules (greater than, between, contains, custom formula...).
+(from a list you type or a range), colour rules (greater than, between, contains, custom formula...), and
+data bars (a bar behind each number, longest for the biggest, so a column of numbers reads like a chart).
 
 **Saving** is automatic. The desktop app keeps each workspace as a file in **Documents\Gizmo**.
 
