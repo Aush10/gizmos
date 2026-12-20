@@ -138,3 +138,35 @@ test("iterative calculation can be turned on, limited to 5, and undone", () => {
   assert.equal(s.wb.iteration.enabled, false);
   assert.equal(s.grid[0][0].display, "#REF!");
 });
+
+test("typing a formula that spills past the edge grows the grid, in one undo step", () => {
+  const s = fresh();
+  type(s, "=SEQUENCE(8, 2)");
+  assert.equal(s.wb.rows, 8);
+  assert.equal(s.grid[7][1].display, "16");
+  assert.match(s.message?.text ?? "", /Grid grew to 8x5/);
+  s.dispatch({ type: "undo" });
+  assert.equal(s.wb.rows, 5);
+  assert.equal(s.grid[0][0].input, "");
+});
+
+test("shrinking the grid on purpose doesn't grow it straight back", () => {
+  const s = fresh();
+  type(s, "=SEQUENCE(3)");
+  s.dispatch({ type: "resize", rows: 2, cols: 5 });
+  assert.equal(s.wb.rows, 2);
+  assert.notEqual(s.grid[0][0].error, null);
+});
+
+test("data bars from the window, with undo", () => {
+  const s = fresh();
+  type(s, "2");
+  type(s, "4");
+  s.dispatch({ type: "select", row: 0, col: 0 });
+  s.dispatch({ type: "select", row: 1, col: 0, extend: true });
+  s.dispatch({ type: "addRule", rule: { type: "dataBar", style: { fill: "#e06666" } } });
+  assert.equal(s.grid[0][0].bar?.fraction, 0.5);
+  assert.equal(s.history.nextUndo, "Data bars A1:A2");
+  s.dispatch({ type: "undo" });
+  assert.equal(s.grid[0][0].bar, null);
+});

@@ -1,4 +1,4 @@
-// The right-click menu for the selected cells: clipboard, number format, checkbox, dropdown, colour rules.
+// The right-click menu for the selected cells: clipboard, number format, checkbox, dropdown, colour rules, data bars.
 
 import type { AppState } from "../state/appState.ts";
 import { FORMAT_PRESETS } from "../engine.ts";
@@ -6,6 +6,7 @@ import { el } from "./elements.ts";
 import { openPopoverAt, inlineForm } from "./popover.ts";
 import { dropdownForm } from "./dropdownForm.ts";
 import { colourRuleForm } from "./colourRuleForm.ts";
+import { dataBarForm } from "./dataBarForm.ts";
 
 const FORMAT_LABELS: [string, string | null][] = [
   ["Automatic", null], ["Number  1,234.50", "number"], ["Whole number  1,235", "integer"], ["Percent  12.50%", "percent"],
@@ -35,6 +36,7 @@ export function openCellMenu(state: AppState, x: number, y: number): void {
     item(cell.checkbox ? "Remove checkboxes" : "Insert checkboxes", act({ type: "setCheckbox", on: !cell.checkbox }));
     item(cell.dropdown ? "Edit dropdown…" : "Dropdown list…", sub("Dropdown", () => dropdownForm(state, close)));
     item("Colour rule…", sub("Colour rule", () => colourRuleForm(state, close)));
+    item("Data bars…", sub("Data bars", () => dataBarForm(state, close)));
     panel.appendChild(el("hr"));
     item("Clear contents", act({ type: "clear" }));
     item("Clear formatting", act({ type: "clearExtras" }));

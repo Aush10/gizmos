@@ -6,6 +6,7 @@ import type { CellStyle } from "../extras/conditionalFormats.ts";
 import { ErrorValue } from "../values/errorValue.ts";
 import { toA1 } from "../parser/cellAddress.ts";
 import { styleForCell } from "../extras/styleForCell.ts";
+import { dataBarScales, dataBarAt, type DataBar } from "../extras/dataBars.ts";
 import { validationChoices, checkAgainstRule } from "../extras/validation.ts";
 
 export interface CellView {
@@ -26,10 +27,13 @@ export interface CellView {
   warning: string | null;
   /** Colours from conditional formatting, or null. */
   style: CellStyle | null;
+  /** A data bar to draw behind the value, or null. */
+  bar: DataBar | null;
 }
 
 export function buildGridView(wb: Workbook): CellView[][] {
   const rules = wb.conditionalFormats.rules;
+  const scales = dataBarScales(rules, wb);
   const out: CellView[][] = [];
   for (let r = 0; r < wb.rows; r++) {
     const row: CellView[] = [];
@@ -50,6 +54,7 @@ export function buildGridView(wb: Workbook): CellView[][] {
         dropdown: rule ? validationChoices(rule, wb) : null,
         warning: rule ? checkAgainstRule(rule, entry?.raw ?? "", wb) : null,
         style: rules.length ? styleForCell(rules, r, c, value, wb) : null,
+        bar: scales.length ? dataBarAt(scales, r, c, value) : null,
       });
     }
     out.push(row);

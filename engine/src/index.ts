@@ -3,6 +3,7 @@
 
 export { Workbook, MAX_ROWS, MAX_COLS } from "./workbook/workbook.ts";
 export type { CellView } from "./workbook/gridView.ts";
+export { growForSpills } from "./workbook/growForSpills.ts";
 export { SheetLinks } from "./workbook/sheetLinks.ts";
 export { MAX_ITERATIONS, DEFAULT_ITERATIONS, type IterationSettings } from "./workbook/iterationSettings.ts";
 export { NamedFunctionTable } from "./workbook/namedFunctions.ts";
@@ -26,3 +27,4 @@ export { setNumberFormat } from "./extras/numberFormats.ts";
 export { FORMAT_PRESETS, resolveFormat } from "./format/presets.ts";
 export type { CellExtras, Validation } from "./extras/cellExtras.ts";
 export type { ConditionalRule, ConditionType, CellStyle } from "./extras/conditionalFormats.ts";
+export { DATA_BAR_COLOURS, type DataBar } from "./extras/dataBars.ts";

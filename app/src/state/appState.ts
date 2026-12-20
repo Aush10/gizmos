@@ -2,7 +2,7 @@
 // The view calls dispatch(action), then redraws from this state.
 
 import {
-  Workbook, EditHistory, copyCells, pasteCells, autofill, toggleCheckbox, blockToText, type CellView, type Clipboard,
+  Workbook, EditHistory, copyCells, pasteCells, autofill, toggleCheckbox, blockToText, growForSpills, type CellView, type Clipboard,
 } from "../engine.ts";
 import type { Action } from "./actions.ts";
 import { single, moveSelection, selectCell, selectedBlock, clampSelection, type Selection, type Block } from "./selection.ts";
@@ -116,7 +116,9 @@ export class AppState {
       case "pickChoice": this.edit = { text: a.value, where: "cell" }; return this.commit("stay");
       case "fill": return this.fill(a.toRow, a.toCol);
       case "resize":
-        this.record("Resize grid", () => this.wb.resize(a.rows, a.cols));
+        // No auto-grow here: if you shrink the grid on purpose, it stays shrunk.
+        this.history.record("Resize grid", () => this.wb.resize(a.rows, a.cols));
+        this.changed();
         this.sel = clampSelection(this.sel, a.rows, a.cols);
         return;
       case "recalc": this.wb.recalculate(); this.changed(); return;
@@ -208,8 +210,13 @@ export class AppState {
     this.sel = { active: { row: to.r1, col: to.c1 }, end: { row: to.r2, col: to.c2 } };
   }
 
+  /** Runs an edit with undo. If a result now spills past the edge, the grid grows to fit (same undo step). */
   private record(label: string, change: () => unknown): void {
-    this.history.record(label, change);
+    const grown = this.history.record(label, () => {
+      change();
+      return growForSpills(this.wb);
+    });
+    if (grown) this.message = { kind: "info", text: `Grid grew to ${grown.rows}x${grown.cols} to fit the result` };
     this.changed();
   }
 

@@ -4,10 +4,12 @@
 export type ConditionType =
   | "greater" | "greaterOrEqual" | "less" | "lessOrEqual" | "equal" | "notEqual"
   | "between" | "contains" | "notContains" | "startsWith" | "endsWith"
-  | "empty" | "notEmpty" | "formula";
+  | "empty" | "notEmpty" | "formula"
+  /** Not a colour-if rule: draws a bar in each number cell, as long as the value (see dataBars.ts). */
+  | "dataBar";
 
 export interface CellStyle {
-  /** Background colour, e.g. "#d9ead3". */
+  /** Background colour, e.g. "#d9ead3" (for a data bar rule, the bar's colour). */
   fill?: string;
   /** Text colour. */
   text?: string;
