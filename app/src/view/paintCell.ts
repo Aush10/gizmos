@@ -1,6 +1,7 @@
-// Draws one cell from its CellView: text, alignment, checkbox, dropdown arrow, colours, error marks.
+// Draws one cell from its CellView: text, alignment, checkbox, dropdown arrow, colours, data bars, error marks.
 
 import type { CellView } from "../engine.ts";
+import { barBackground } from "./barBackground.ts";
 
 export function paintCell(td: HTMLTableCellElement, cell: CellView, selected: boolean, active: boolean): void {
   const text = td.firstChild as HTMLSpanElement;
@@ -13,7 +14,7 @@ export function paintCell(td: HTMLTableCellElement, cell: CellView, selected: bo
   ].filter(Boolean).join(" ");
   td.title = cell.error ?? cell.warning ?? "";
   const s = cell.style;
-  td.style.background = s?.fill ?? "";
+  td.style.background = barBackground(cell) ?? s?.fill ?? "";
   td.style.color = s?.text ?? "";
   td.style.fontWeight = s?.bold ? "bold" : "";
   td.style.fontStyle = s?.italic ? "italic" : "";

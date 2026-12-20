@@ -44,6 +44,7 @@ export function matchCondition(rule: ConditionalRule, cell: Scalar, dRow: number
     case "notContains": return !text(cell).includes(text(operand(rule.value)));
     case "startsWith": return cell !== null && text(cell).startsWith(text(operand(rule.value)));
     case "endsWith": return cell !== null && text(cell).endsWith(text(operand(rule.value)));
+    case "dataBar": return false; // bars are drawn by dataBars.ts, they don't colour the cell
     case "formula": {
       const f = rule.value ?? "";
       const v = toScalar(ctx.evaluateFormula(shiftFormula(f.trimStart().startsWith("=") ? f : "=" + f, dRow, dCol)));

@@ -18,7 +18,7 @@ export function colourRuleForm(state: AppState, close: () => void): HTMLElement 
   const box = el("div", "rule-form");
   const existing = state.wb.conditionalFormats.rules
     .map((r, i) => ({ r, i }))
-    .filter(({ r }) => overlaps(r.range, state.selectionText));
+    .filter(({ r }) => r.type !== "dataBar" && overlaps(r.range, state.selectionText));
   for (const { r, i } of existing) {
     const row = el("div", "name-row");
     const swatch = el("span", "swatch");
@@ -73,7 +73,7 @@ export function colourRuleForm(state: AppState, close: () => void): HTMLElement 
   return box;
 }
 
-function overlaps(a: string, b: string): boolean {
+export function overlaps(a: string, b: string): boolean {
   try {
     const p = parseBlock(a), q = parseBlock(b);
     return p.r1 <= q.r2 && q.r1 <= p.r2 && p.c1 <= q.c2 && q.c1 <= p.c2;

@@ -14,6 +14,7 @@ import { evaluate } from "../evaluator/evaluate.ts";
 import { checkSpill, spilledValueAt } from "./spill.ts";
 import { resolveSpillConflict } from "./spillConflict.ts";
 import { loopRequest } from "./loopRequest.ts";
+import { noteSpillReach } from "./spillSize.ts";
 
 export class Calculator implements EvalContext {
   wb: Workbook;
@@ -33,6 +34,8 @@ export class Calculator implements EvalContext {
   private namesInProgress = new Set<string>();
   private finals = new Map<string, Value>();
   private checkingConflicts = new Set<string>();
+  /** How big the grid would need to be to show every array result worked out so far (see spillSize.ts). */
+  spillReach = { rows: 0, cols: 0 };
 
   constructor(wb: Workbook, previous: ReadonlyMap<string, Value> | null = null) {
     this.wb = wb;
@@ -94,6 +97,7 @@ export class Calculator implements EvalContext {
       this.chain.pop();
     }
     if (result instanceof LambdaValue) result = err("#VALUE!", "A LAMBDA needs arguments, e.g. LAMBDA(x, x*2)(5)");
+    noteSpillReach(this.spillReach, result, row, col);
     result = checkSpill(result, row, col, this.wb);
     this.results.set(key, result);
     return result;
