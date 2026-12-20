@@ -9,10 +9,11 @@ import { ArrayValue } from "../values/arrayValue.ts";
 import { LambdaValue } from "../values/lambdaValue.ts";
 import { err, ErrorValue } from "../values/errorValue.ts";
 import { toScalar } from "../coerce/toScalar.ts";
-import { toA1 } from "../parser/cellAddress.ts";
+import { toA1, parseA1 } from "../parser/cellAddress.ts";
 import { evaluate } from "../evaluator/evaluate.ts";
 import { checkSpill, spilledValueAt } from "./spill.ts";
 import { resolveSpillConflict } from "./spillConflict.ts";
+import { loopRequest } from "./loopRequest.ts";
 
 export class Calculator implements EvalContext {
   wb: Workbook;
@@ -21,10 +22,14 @@ export class Calculator implements EvalContext {
   linkVersion: number;
   /** True once a formula looped back on itself during this pass (iterative calculation only). */
   hitCycle = false;
+  /** How many passes the loops found so far ask for (from IT(..., n) or the workspace setting). */
+  passesWanted = 1;
   /** Results from the previous iterative pass, read by formulas that loop back on themselves. */
   private previous: ReadonlyMap<string, Value> | null;
   private results = new Map<string, Value>();
   private inProgress = new Set<string>();
+  /** Cells being worked out, outermost first (to find which cells form a loop). */
+  private chain: string[] = [];
   private namesInProgress = new Set<string>();
   private finals = new Map<string, Value>();
   private checkingConflicts = new Set<string>();
@@ -80,11 +85,13 @@ export class Calculator implements EvalContext {
     if (entry?.kind !== "formula") return null;
 
     this.inProgress.add(key);
+    this.chain.push(key);
     let result: Value;
     try {
       result = evaluate(entry.ast, this);
     } finally {
       this.inProgress.delete(key);
+      this.chain.pop();
     }
     if (result instanceof LambdaValue) result = err("#VALUE!", "A LAMBDA needs arguments, e.g. LAMBDA(x, x*2)(5)");
     result = checkSpill(result, row, col, this.wb);
@@ -125,11 +132,25 @@ export class Calculator implements EvalContext {
 
   /** What a formula sees when it loops back to a cell still being worked out. */
   private loopValue(key: string): Value {
-    if (!this.wb.iteration.enabled) {
-      return err("#REF!", `Circular dependency detected involving ${key}. To allow loops, turn on Iterative calc under the grid-size button`);
+    const passes = this.loopPasses(key);
+    if (passes === null) {
+      return err("#REF!", `Circular dependency detected involving ${key}. To allow it, wrap the formula in IT(...) or turn on Iterative calc under the grid-size button`);
     }
     this.hitCycle = true;
+    this.passesWanted = Math.max(this.passesWanted, passes);
     return this.previous?.get(key) ?? 0;
+  }
+
+  /** Passes a loop back to `key` may run: the most any IT(...) in the loop asks for, or the workspace setting. */
+  private loopPasses(key: string): number | null {
+    const loop = this.chain.slice(this.chain.indexOf(key));
+    let passes: number | null = this.wb.iteration.enabled ? this.wb.iteration.maxIterations : null;
+    for (const cell of loop) {
+      const entry = this.wb.entryAt(...rowCol(cell));
+      const wanted = entry?.kind === "formula" ? loopRequest(entry.ast) : null;
+      if (wanted !== null) passes = Math.max(passes ?? 0, wanted);
+    }
+    return passes;
   }
 
   /** Value spilled into an empty cell by a formula above/left of it, if any. */
@@ -163,4 +184,9 @@ export class Calculator implements EvalContext {
     }
     return this.wb.namedFunctions.toLambda(name) ?? this.wb.library?.toLambda(name);
   }
+}
+
+function rowCol(key: string): [number, number] {
+  const p = parseA1(key)!;
+  return [p.row, p.col];
 }

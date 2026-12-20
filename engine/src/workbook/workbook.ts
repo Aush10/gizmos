@@ -12,6 +12,7 @@ import { NamedRangeTable } from "./namedRanges.ts";
 import { NamedFunctionTable } from "./namedFunctions.ts";
 import { Calculator } from "./calculator.ts";
 import { iterate } from "./iterate.ts";
+import { loopRequest } from "./loopRequest.ts";
 import { checkIteration, defaultIteration, type IterationSettings } from "./iterationSettings.ts";
 import { buildGridView, type CellView } from "./gridView.ts";
 import type { SheetLinks } from "./sheetLinks.ts";
@@ -203,10 +204,16 @@ export class Workbook {
   /** Current calculation snapshot; rebuilt after any change here or in a linked sheet. */
   calculator(): Calculator {
     if (!this.calc || this.calc.linkVersion !== (this.links?.version ?? 0)) {
-      if (this.iteration.enabled) iterate(this, (c) => (this.calc = c));
+      if (this.iteration.enabled || this.hasLoopRequest()) iterate(this, (c) => (this.calc = c));
       else this.calc = new Calculator(this);
     }
     return this.calc!;
+  }
+
+  /** True if any formula is wrapped in IT(...) / ITERATE(...), so loops may need extra passes. */
+  private hasLoopRequest(): boolean {
+    for (const e of this.cells.values()) if (e.kind === "formula" && loopRequest(e.ast) !== null) return true;
+    return false;
   }
 
   /** Renames the workspace (and updates how other sheets refer to it). */
