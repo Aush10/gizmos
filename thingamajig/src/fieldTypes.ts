@@ -24,6 +24,8 @@ export interface FillResult {
 
 export interface PageTools {
   scan(): ScannedField[];
-  fill(requests: FillRequest[]): Promise<FillResult[]>;
+  /** Fills the fields. Call check a moment later to see what the page kept. */
+  fill(requests: FillRequest[]): void;
+  check(): FillResult[];
   show(selector: string): void;
 }

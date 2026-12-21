@@ -5,6 +5,9 @@ import type { FillRequest, FillResult, PageTools, ScannedField } from "../fieldT
 /** A scanned field plus the exact document it's in, so a fill can never land on a page opened since. */
 export interface PageField extends ScannedField { documentId: string; frameId: number }
 
+/** How long the page gets to react before we look at what it kept. */
+const SETTLE_MS = 150;
+
 type InPage = typeof globalThis & { thingamajig: PageTools };
 
 export async function scanTab(tabId: number): Promise<PageField[]> {
@@ -16,12 +19,15 @@ export async function scanTab(tabId: number): Promise<PageField[]> {
 }
 
 export async function fillDocument(tabId: number, documentId: string, requests: FillRequest[]): Promise<FillResult[]> {
-  const [answer] = await chrome.scripting.executeScript({
-    target: { tabId, documentIds: [documentId] },
+  const target = { tabId, documentIds: [documentId] };
+  await chrome.scripting.executeScript({
+    target,
     func: (r: FillRequest[]) => (globalThis as InPage).thingamajig.fill(r),
     args: [requests],
   });
-  return (answer.result ?? []) as FillResult[];
+  await new Promise((r) => setTimeout(r, SETTLE_MS));
+  const [answer] = await chrome.scripting.executeScript({ target, func: () => (globalThis as InPage).thingamajig.check() });
+  return answer.result ?? [];
 }
 
 export async function showOnPage(tabId: number, field: PageField): Promise<void> {

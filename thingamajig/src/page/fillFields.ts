@@ -1,4 +1,5 @@
-// Fills each requested field, then looks again a moment later to see whether the page kept it. Never submits the form.
+// Fills each requested field, and afterwards looks again to see whether the page kept it. Never submits the form.
+// The wait in between happens in the window: browsers slow down timers in a page that's covered up.
 
 import type { FillRequest, FillResult } from "../fieldTypes.ts";
 import { fieldKind } from "./fieldKind.ts";
@@ -8,12 +9,14 @@ import { putValue } from "./putValue.ts";
 import { readValue } from "./readValue.ts";
 import { recallField } from "./rememberedFields.ts";
 
-const SETTLE_MS = 150;
+let attempts: Attempt[] = [];
 
-export async function fillFields(requests: FillRequest[]): Promise<FillResult[]> {
-  const done = requests.map(fillOne);
-  await new Promise((r) => setTimeout(r, SETTLE_MS));
-  return done.map(checkOne);
+export function fillFields(requests: FillRequest[]): void {
+  attempts = requests.map(fillOne);
+}
+
+export function checkFields(): FillResult[] {
+  return attempts.map(checkOne);
 }
 
 interface Attempt { request: FillRequest; el: HTMLElement | null; before: string; expected: string; problem: string }

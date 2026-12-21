@@ -12,6 +12,8 @@ const body = $("rows");
 const send = $<HTMLButtonElement>("send");
 const scan = $<HTMLButtonElement>("scan");
 let rows: RowView[] = [];
+/** True once the page has moved on from what was scanned. */
+let stale = true;
 
 const say = (text: string) => { $("message").textContent = text; };
 const REOPEN = "Can't read this page. Go to it and click the Thingamajig button again.";
@@ -29,6 +31,7 @@ function paintHints(): void {
 }
 
 async function rescan(): Promise<void> {
+  stale = false;
   try {
     const tab = await chrome.tabs.get(tabId);
     const fields = await scanTab(tabId);
@@ -36,9 +39,9 @@ async function rescan(): Promise<void> {
     $("page").title = tab.url ?? "";
     showRows(fields);
     say(fields.length ? `Found ${fields.length} ${fields.length === 1 ? "field" : "fields"}. Fill in column 3, then press Send.` : "No form fields on this page.");
-    send.disabled = fields.length === 0;
+    send.disabled = stale || fields.length === 0;
   } catch {
-    send.disabled = true;
+    send.disabled = stale = true;
     say(REOPEN);
   }
 }
@@ -56,24 +59,31 @@ function showRows(fields: PageField[]): void {
 async function sendAll(): Promise<void> {
   send.disabled = true;
   const { filled, failed } = await sendRows(tabId, rows, gizmo.cells);
+  if (stale) return; // the page moved on, and its own message is showing
   send.disabled = false;
   if (!filled && !failed) say("Nothing to send yet. Fill in column 3 first.");
   else say(`Filled ${filled}.${failed ? ` ${failed} didn't go in.` : ""} The form isn't submitted; check it and do that yourself.`);
 }
 
-scan.addEventListener("click", () => void rescan());
-send.addEventListener("click", () => void sendAll());
+/** Runs scans and sends one after another, so they never mix up each other's rows or messages. */
+let last: Promise<void> = Promise.resolve();
+function inTurn(work: () => Promise<void>): void {
+  last = last.then(work).catch((e) => say(`Something went wrong: ${e}`));
+}
+
+scan.addEventListener("click", () => inTurn(rescan));
+send.addEventListener("click", () => inTurn(sendAll));
 body.addEventListener("input", paintHints);
 wirePaste(body, () => rows, (message) => { say(message); paintHints(); });
-chrome.runtime.onMessage.addListener((m) => { if (m.type === "scan" && m.tab === tabId) void rescan(); });
+chrome.runtime.onMessage.addListener((m) => { if (m.type === "scan" && m.tab === tabId) inTurn(rescan); });
 chrome.tabs.onUpdated.addListener((id, change) => {
   if (id !== tabId || change.status !== "loading") return;
-  send.disabled = true;
+  send.disabled = stale = true;
   say("The page changed. Press Scan again when it has loaded.");
 });
 chrome.tabs.onRemoved.addListener((id) => {
   if (id !== tabId) return;
-  send.disabled = scan.disabled = true;
+  send.disabled = scan.disabled = stale = true;
   say("That tab was closed.");
 });
-void rescan();
+inTurn(rescan);

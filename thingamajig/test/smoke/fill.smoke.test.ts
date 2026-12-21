@@ -10,7 +10,12 @@ after(() => o?.close());
 
 const row = (purpose: string) => win.locator("#rows tr").filter({ has: win.getByLabel(`Fill ${purpose} with`, { exact: true }) });
 const entry = (purpose: string) => win.getByLabel(`Fill ${purpose} with`, { exact: true });
-const message = (text: RegExp) => win.locator("#message").filter({ hasText: text }).waitFor({ timeout: 5000 });
+async function message(text: RegExp): Promise<void> {
+  await win.locator("#message").filter({ hasText: text }).waitFor({ timeout: 5000 }).catch(async () => {
+    const open = await o.background.evaluate(async () => (await chrome.runtime.getContexts({})).map((c) => `${c.contextType} ${c.documentUrl}`));
+    assert.fail(`Waited for ${text}, but the window says "${await win.locator("#message").innerText()}". Open: ${open.join(", ")}`);
+  });
+}
 const onPage = <T>(js: string) => o.page.evaluate(js) as Promise<T>;
 
 test("scan lists what a person can fill, and nothing hidden or locked", async () => {
@@ -61,7 +66,9 @@ test("a field that turned into something else is left alone", async () => {
 });
 
 test("scanning again keeps what was typed; clicking a path points it out", async () => {
-  await win.click("#scan");
+  await win.click("#send");
+  await win.click("#scan"); // straight away, on purpose: the scan has to wait its turn
+  await message(/^Found 14/);
   await win.locator("#rows tr td:nth-child(2)", { hasText: "Card number" }).waitFor();
   assert.equal(await entry("Notes").inputValue(), "new note");
   assert.equal(await entry("Card number").inputValue(), "", "a different field starts blank");
