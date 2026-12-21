@@ -2,6 +2,7 @@
 // size and position remembered, and a global hotkey (Ctrl+Alt+G, or a fallback) to show or hide it from anywhere.
 
 mod files;
+mod share;
 mod window;
 
 /// Hotkeys to try, in order. Another app may already own one (Windows then refuses it), so Gizmo
@@ -56,6 +57,7 @@ pub fn run() {
         Ok(())
     });
     builder
+        .manage(share::Shared::default())
         .invoke_handler(tauri::generate_handler![
             files::list_files,
             files::read_file,
@@ -63,6 +65,8 @@ pub fn run() {
             files::remove_file,
             files::files_folder,
             window::set_pinned,
+            share::share_cells,
+            share::stop_sharing,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Gizmo");

@@ -1,0 +1,10 @@
+// What Gizmo shares. Written by app/src/share/shareSnapshot.ts in Gizmo; keep the two in step.
+
+export interface SharedCell { text: string; error?: boolean }
+
+export interface SharedCells {
+  app: "gizmo";
+  /** The workspace showing in Gizmo now. */
+  active: string;
+  workspaces: { name: string; cells: Record<string, SharedCell> }[];
+}

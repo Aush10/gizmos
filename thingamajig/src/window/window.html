@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Thingamajig</title>
+    <link rel="stylesheet" href="window.css" />
+  </head>
+  <body>
+    <header>
+      <span id="page" class="page"></span>
+      <span id="gizmo" class="gizmo"></span>
+      <button id="scan">Scan again</button>
+      <button id="send" class="primary">Send</button>
+    </header>
+    <main>
+      <table>
+        <thead><tr><th>Field on page</th><th>What it's for</th><th>Fill with</th><th>In it now</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </main>
+    <footer id="message" role="status"></footer>
+    <script src="window.js"></script>
+  </body>
+</html>

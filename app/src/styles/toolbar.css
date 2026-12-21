@@ -48,7 +48,8 @@ button.icon { border: 0; background: none; cursor: pointer; color: var(--muted);
 .rule-form .name-row { gap: 6px; justify-content: flex-start; }
 .rule-form .name-row code { flex: 1; }
 .menu-item:focus { outline: none; background: var(--accent-soft); }
-.pin-button { margin-left: auto; }
+.share-button { margin-left: auto; }
+.tool.share-button:not(.on) { opacity: 0.6; }
 .name-row code.editable { cursor: pointer; } .name-row code.editable:hover { text-decoration: underline; }
 .iteration-form { border-top: 1px solid var(--line); margin-top: 6px; padding-top: 6px; }
 .iteration-row { display: flex; align-items: center; gap: 4px; white-space: nowrap; }

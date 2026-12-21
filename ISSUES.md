@@ -42,6 +42,11 @@ Format: `#N [area] title` then a line on why it matters. Closed issues move to t
   Whole-column ranges (`A:A`, `A1:A`) are a parse error.
 - **#30 [engine] A very long reference chain (1,000+ cells) throws a JS stack overflow** instead of an error value.
   Unlikely in a small grid; worth a guard so the app never crashes.
+- **#31 [thingamajig] Fields in frames from another site aren't listed** (card payment boxes, mostly). Needs a wider
+  permission that the browser asks for per site.
+- **#32 [thingamajig] Nothing is remembered between uses.** Saving which cell goes with which field, per page, would
+  make repeat forms one click.
+- **#33 [thingamajig] Sharing with Gizmo is untested on Windows.** Needs a run of the new installer.
 
 ## Closed
 

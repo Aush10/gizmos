@@ -1,0 +1,13 @@
+/* The four-column grid. */
+table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+th { position: sticky; top: 0; z-index: 1; padding: 4px 8px; background: var(--head); text-align: left; font-size: 12px; font-weight: 600; }
+th:nth-child(1) { width: 20%; } th:nth-child(3) { width: 30%; }
+td { padding: 4px 8px; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
+.where { display: block; width: 100%; padding: 3px 0; border: 0; background: none; color: var(--accent); text-align: left;
+  font: 12px/1.35 ui-monospace, "Cascadia Mono", Consolas, monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+td input { width: 100%; padding: 3px 6px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); color: inherit; font: inherit; }
+.hint, .note { font-size: 12px; color: var(--muted); }
+.hint.bad, tr[data-state="bad"] .note { color: var(--error); }
+.current { max-height: 3.9em; overflow: hidden; }
+tr[data-state="ok"] .now { box-shadow: inset 3px 0 var(--good); }
+tr[data-state="bad"] .now { box-shadow: inset 3px 0 var(--error); }
