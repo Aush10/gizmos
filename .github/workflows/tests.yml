@@ -18,3 +18,14 @@ jobs:
       - name: App in Chrome
         working-directory: app
         run: npm run smoke
+      - name: Thingamajig
+        working-directory: thingamajig
+        run: npm ci && npm test && npx tsc --noEmit
+      - name: Thingamajig in Chromium
+        working-directory: thingamajig
+        run: npx playwright-core install --with-deps chromium && npm run smoke
+      - name: Keep the extension
+        uses: actions/upload-artifact@v4
+        with:
+          name: thingamajig
+          path: thingamajig/dist

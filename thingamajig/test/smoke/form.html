@@ -1,0 +1,34 @@
+<!doctype html>
+<title>Test form</title>
+<form id="f" onsubmit="window.submitted = true; return false">
+  <label for="who">Full name *</label> <input id="who">
+  <input name="mail" placeholder="Email address" type="email">
+  <label>Amount: <input type="number" name="amount" step="any"></label>
+  <label>When <input type="date" name="when"></label>
+  <label>Country <select name="country"><option value="">Pick</option><option value="us">United States</option><option value="fr">France</option></select></label>
+  <label><input type="checkbox" name="news" style="opacity:0"> Send news</label>
+  <fieldset><legend>Size</legend>
+    <label><input type="radio" name="size" value="s"> Small</label>
+    <label><input type="radio" name="size" value="l"> Large</label>
+  </fieldset>
+  <input type="password" aria-label="Password" value="hunter2">
+  <input maxlength="3" aria-label="Code">
+  <input aria-label="Controlled" id="controlled">
+  <input aria-label="Stubborn" id="stubborn">
+  <div contenteditable="true" aria-label="Notes" style="min-height:20px">old <b>note</b></div>
+  <div id="host"></div>
+  <input type="hidden" name="token" value="secret">
+  <input name="trap" aria-label="Trap" style="position:absolute;left:-9999px">
+  <input disabled aria-label="Locked">
+  <button>Go</button>
+</form>
+<iframe srcdoc="<input aria-label='Inside frame'>"></iframe>
+<script>
+  host.attachShadow({ mode: "open" }).innerHTML = "<label>Shadow <input id='s'></label>";
+  // Copies how React notices edits: it replaces "value" on the element and ignores input events with no real change.
+  const own = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+  let seen = controlled.value;
+  Object.defineProperty(controlled, "value", { get() { return own.get.call(this); }, set(v) { seen = v; own.set.call(this, v); } });
+  controlled.addEventListener("input", () => { const v = own.get.call(controlled); if (v !== seen) { seen = v; window.reactSaw = v; } });
+  stubborn.addEventListener("input", () => { stubborn.value = ""; });
+</script>

@@ -1,0 +1,23 @@
+{
+  "name": "thingamajig",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Browser extension that fills in web forms from typed values or Gizmo cells",
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build.ts",
+    "test": "node --test \"test/*.test.ts\"",
+    "smoke": "node tools/build.ts && node --test \"test/smoke/*.test.ts\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.3.10",
+    "@types/node": "^22.20.8",
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.63.0",
+    "typescript": "^5.9.3"
+  }
+}

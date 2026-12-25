@@ -33,3 +33,13 @@ export function filesFolder(): Promise<string> {
 export function setPinned(pinned: boolean): Promise<boolean> {
   return invoke<boolean>("set_pinned", { pinned });
 }
+
+/** Lets Thingamajig read these cells from this computer (see desktop/src-tauri/src/share.rs). */
+export function shareCells(cells: string): Promise<void> {
+  return invoke<void>("share_cells", { cells });
+}
+
+/** Takes the shared cells away again. */
+export function stopSharing(): Promise<void> {
+  return invoke<void>("stop_sharing");
+}

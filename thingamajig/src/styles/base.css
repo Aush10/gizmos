@@ -1,0 +1,24 @@
+/* Same colours as Gizmo, so the two look like a pair. Dark mode follows the system setting. */
+:root {
+  --bg: #ffffff; --fg: #1f1f1f; --muted: #6b6b6b; --line: #dadce0; --head: #f3f4f6;
+  --accent: #1a73e8; --on-accent: #ffffff; --accent-soft: rgba(26, 115, 232, 0.12); --error: #c5221f; --good: #188038;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #1e1f22; --fg: #e8eaed; --muted: #9aa0a6; --line: #3c4043; --head: #2a2b2f;
+          --accent: #8ab4f8; --on-accent: #1e1f22; --accent-soft: rgba(138, 180, 248, 0.16); --error: #f28b82; --good: #81c995; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; height: 100vh; display: flex; flex-direction: column; background: var(--bg); color: var(--fg);
+  font: 13px/1.35 system-ui, "Segoe UI", Roboto, sans-serif; }
+header { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+.page { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gizmo { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.gizmo::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 50%; background: var(--line); }
+.gizmo.on::before { background: var(--good); }
+button { font: inherit; color: inherit; padding: 3px 10px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); cursor: pointer; }
+button:hover { background: var(--accent-soft); }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+button:disabled { opacity: 0.5; cursor: default; }
+main { flex: 1; overflow: auto; }
+footer { min-height: 28px; padding: 5px 8px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }

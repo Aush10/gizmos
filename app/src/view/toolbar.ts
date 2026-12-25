@@ -5,6 +5,7 @@ import type { Workspaces } from "../state/workspaces.ts";
 import { el } from "./elements.ts";
 import { openWorkspaceMenu } from "./workspaceMenu.ts";
 import { openSizeMenu } from "./sizeMenu.ts";
+import { shareButton } from "./shareButton.ts";
 import { isDesktop, setPinned } from "../storage/desktopStorage.ts";
 
 export interface ToolbarDom { root: HTMLElement; workspace: HTMLButtonElement; size: HTMLButtonElement; names: HTMLButtonElement }
@@ -21,7 +22,10 @@ export function buildToolbar(state: AppState, ws: Workspaces | null, toggleNames
   size.addEventListener("click", () => openSizeMenu(size, state));
   names.addEventListener("click", toggleNames);
   root.append(workspace, size, names);
-  if (isDesktop()) root.append(pinButton());
+  if (isDesktop()) {
+    if (ws) root.append(shareButton(state, ws));
+    root.append(pinButton());
+  }
   return { root, workspace, size, names };
 }
 

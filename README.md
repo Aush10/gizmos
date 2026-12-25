@@ -30,6 +30,7 @@ in the `app` folder, then open `app/dist/index.html`.
 | Undo | **Ctrl+Z**, redo **Ctrl+Y** |
 | Formats, tick boxes, dropdowns, colours | Right-click a cell (or **Shift+F10**) |
 | Show or hide Gizmo | **Ctrl+Alt+G** from anywhere (desktop app; if another app owns it, Ctrl+Alt+Shift+G or Ctrl+Alt+`) |
+| Share cells with [Thingamajig](thingamajig/) | 🔗 in the toolbar (desktop app) |
 | Keep it on top | 📌 in the toolbar (desktop app) |
 
 **Workspaces.** The name button at the top left switches between saved grids, makes new ones, renames and
@@ -85,6 +86,7 @@ dates typed as `2026-12-09` or `12/9/2026` are read as dates, and named ranges c
 | [`engine/`](engine/) | The formula engine: parser, functions, cells, names, saving. No UI. Also a terminal version. |
 | [`app/`](app/) | The grid window, plain TypeScript, runs in any browser |
 | [`desktop/`](desktop/) | The Windows app (Tauri), wrapping `app/` |
+| [`thingamajig/`](thingamajig/) | A browser extension that fills in web forms from Gizmo cells |
 | `ROADMAP.md`, `ISSUES.md`, `journal/` | How the build was planned, what's left, and a log of each step |
 
 Run everything with `tools/check-all.sh` (engine tests, app tests, the app in headless Chrome, and the
