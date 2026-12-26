@@ -2,23 +2,23 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { openApp, cellText } from "./openApp.ts";
+import { openApp, cellText, gizmoMenu } from "./openApp.ts";
 
 test("new workspace, cross-workspace formula, switch back", async () => {
   const { browser, page, errors } = await openApp();
   try {
     await page.keyboard.type("42");
     await page.keyboard.press("Enter");
-    await page.click(".workspace-button");
+    await gizmoMenu(page, "Workspace:");
     await page.click("text=+ New workspace");
     await page.fill(".inline-form input", "Second");
     await page.click(".inline-form button");
-    assert.match(await page.locator(".workspace-button").innerText(), /Second/);
+    assert.match(await page.locator(".status-bar .message").innerText(), /Second/);
     await page.click('td[data-row="0"][data-col="0"]');
     await page.keyboard.type("=Untitled!A1+1");
     await page.keyboard.press("Enter");
     assert.equal(await cellText(page, 0, 0), "43");
-    await page.click(".workspace-button");
+    await gizmoMenu(page, "Workspace:");
     await page.click(".menu-item:has-text('Untitled')");
     assert.equal(await cellText(page, 0, 0), "42");
     assert.deepEqual(errors, []);
@@ -30,14 +30,14 @@ test("new workspace, cross-workspace formula, switch back", async () => {
 test("grid size, names panel, autocomplete", async () => {
   const { browser, page, errors } = await openApp();
   try {
-    await page.click(".size-button");
+    await gizmoMenu(page, "Grid size");
     await page.fill('input[aria-label="Rows"]', "3");
     await page.fill('input[aria-label="Columns"]', "7");
     await page.click(".size-form button");
     assert.equal(await page.locator("tbody tr").count(), 3);
-    assert.equal(await page.locator(".size-button").innerText(), "3×7");
+    assert.equal(await page.locator("thead th.col-head").count(), 7);
 
-    await page.click(".names-button");
+    await gizmoMenu(page, "Names panel");
     await page.fill('.name-form input[aria-label="Name"]', "vat");
     await page.fill('.name-form input[aria-label="Refers to"]', "0.2");
     await page.click(".name-form button");

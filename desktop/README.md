@@ -3,7 +3,7 @@
 The Windows app: the same grid as `../app`, in a small window that stays on top of other windows.
 
 - **Ctrl+Alt+G** shows or hides Gizmo from anywhere. If another app already owns that key, Gizmo uses Ctrl+Alt+Shift+G, then Ctrl+Alt+`, and still starts if all three are taken.
-- 📌 in the toolbar turns "stay on top" on or off.
+- Right-click and choose *Keep on top* to turn "stay on top" on or off.
 - Size and position are remembered.
 - Workspaces are saved as files in **Documents\Gizmo** (one `.gizmo.json` file per workspace, plus
   `library.gizmo-lib.json` for shared functions). You can back them up or copy them to another computer.

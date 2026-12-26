@@ -4,7 +4,7 @@ A tiny grid calculator for your desktop. It works like a small Google Sheets: a 
 (5×5 to start, up to 50×26), the same formula language, and only the functions you actually use.
 It opens in a blink, stays on top in a corner of the screen, and hides with one hotkey.
 
-![Gizmo with a small to-do list](journal/screens/cycle6-cell-menu.png)
+![Gizmo with its right-click menu open](journal/screens/right-click-menu.png)
 
 ## Get it
 
@@ -30,15 +30,25 @@ in the `app` folder, then open `app/dist/index.html`.
 | Undo | **Ctrl+Z**, redo **Ctrl+Y** |
 | Formats, tick boxes, dropdowns, colours | Right-click a cell (or **Shift+F10**) |
 | Show or hide Gizmo | **Ctrl+Alt+G** from anywhere (desktop app; if another app owns it, Ctrl+Alt+Shift+G or Ctrl+Alt+`) |
-| Share cells with [Thingamajig](thingamajig/) | 🔗 in the toolbar (desktop app) |
-| Keep it on top | 📌 in the toolbar (desktop app) |
+| Workspaces, grid size, names | Right-click anywhere |
+| See which cells a formula uses | Select it (or start typing it) and look at the row under the formula |
+| Share cells with [Thingamajig](thingamajig/) | Right-click, *Share with Thingamajig* (desktop app) |
+| Keep it on top | Right-click, *Keep on top* (desktop app) |
 
-**Workspaces.** The name button at the top left switches between saved grids, makes new ones, renames and
-deletes them. Formulas can read other workspaces: `=Budget!B2` or `='My Trip'!A1:A5`.
-The `5×5` button changes the grid size. If a formula's result spills past the edge (like `=SEQUENCE(8)` in a
+**No menu bar.** The top of the window holds only the formula and the cell tracker. Everything else is a
+right-click away: on a cell you get the cell's tools with Gizmo's own menu below them, and anywhere else you get just
+Gizmo's menu. The current workspace's name is at the bottom left.
+
+**Cell tracker.** Under the formula is a tag for each cell or range it uses, with the value it holds right now. Cells
+with an error are red, so you can see which one is breaking the result. Names are shown as the real cells behind them
+(`prices` shows as `A1:A5`). The same cells get a dashed outline in the grid, and clicking a tag jumps to them.
+
+**Workspaces.** Right-click and choose *Workspace* to switch between saved grids, make new ones, rename and
+delete them. Formulas can read other workspaces: `=Budget!B2` or `='My Trip'!A1:A5`.
+*Grid size* in the same menu changes the rows and columns. If a formula's result spills past the edge (like `=SEQUENCE(8)` in a
 5-row grid), the grid grows to fit it, up to 50 rows by 26 columns. One Ctrl+Z undoes both.
 
-**Names.** The *Names* button opens a panel for:
+**Names.** Right-click and choose *Names panel* for:
 - **Named ranges:** `prices = A1:A5` or `vat = 0.2`, then `=SUM(prices)*vat`.
 - **Named functions:** `MARKUP(price, pct) = price*(1+pct)`, then `=MARKUP(100, 0.2)`. Tick *library* to make
   a function available in every workspace.
@@ -52,7 +62,7 @@ data bars (a bar behind each number, longest for the biggest, so a column of num
 
 **Loops (iterative calculation).** Normally a formula that refers back to itself, like `=A1+1` in A1, shows
 `#REF!`. To let one formula loop, wrap it in `IT`: `=IT(A1+1)` recalculates the loop 3 times, `=IT(A1+1, 5)`
-up to 5. To let every loop in a workspace run, click the `5×5` button and tick *Iterative calc* at the bottom.
+up to 5. To let every loop in a workspace run, right-click, choose *Grid size* and tick *Iterative calc*.
 Loops start from 0 and stop early once the numbers stop changing by more than 0.05.
 
 **Errors explain themselves.** Select a cell showing `#REF!` or `#DIV/0!` and the bottom bar says why.

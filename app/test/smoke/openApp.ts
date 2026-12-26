@@ -27,3 +27,9 @@ export async function openApp(): Promise<{ browser: Browser; page: Page; errors:
 export async function cellText(page: Page, row: number, col: number): Promise<string> {
   return page.locator(`td[data-row="${row}"][data-col="${col}"] .text`).innerText();
 }
+
+/** Right-clicks the active-cell box at the top, which opens the Gizmo menu, and picks an item from it. */
+export async function gizmoMenu(page: Page, item: string): Promise<void> {
+  await page.click(".formula-bar .address", { button: "right" });
+  await page.click(`.gizmo-menu .menu-item:has-text("${item}")`);
+}

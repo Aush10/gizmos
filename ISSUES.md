@@ -22,7 +22,8 @@ Format: `#N [area] title` then a line on why it matters. Closed issues move to t
 - **#16 [app] Workspace order is alphabetical.** Tabs in the order you made them, or drag to reorder, would feel nicer.
 - **#17 [engine] Dropdowns from a range list raw values, not formatted ones** (`0.5`, not `50.00%`). Picking
   still works; showing the formatted text would look nicer.
-- **#18 [app] Inserted references aren't colour-highlighted** in the grid like Sheets does. Nice to have.
+- **#18 [app] Used cells all get the same outline colour.** The cell tracker outlines every cell a formula uses, but
+  Sheets gives each reference its own colour. Nice to have.
 - **#20 [desktop] Hotkey, pin and remembered window position are untested on Windows.** Needs a manual run of the
   installer. Ctrl+Alt+G did clash with another app on the first Windows install and crashed Gizmo at launch; it now falls back to Ctrl+Alt+Shift+G or Ctrl+Alt+` and never blocks startup. A setting to pick your own key is still open.
 - **#21 [desktop] No auto-update.** Tauri has an updater plugin; needs signing keys and a release feed.
