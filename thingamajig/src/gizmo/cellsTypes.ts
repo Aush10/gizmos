@@ -1,6 +1,7 @@
 // What Gizmo shares. Written by app/src/share/shareSnapshot.ts in Gizmo; keep the two in step.
 
-export interface SharedCell { text: string; error?: boolean }
+/** What the cell shows, plus the number or TRUE/FALSE behind it. Older copies of Gizmo send only the text. */
+export interface SharedCell { text: string; value?: number | boolean; error?: boolean }
 
 export interface SharedCells {
   app: "gizmo";

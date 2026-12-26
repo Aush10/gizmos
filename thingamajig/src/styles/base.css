@@ -14,8 +14,7 @@ body { margin: 0; height: 100vh; display: flex; flex-direction: column; backgrou
 header { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-bottom: 1px solid var(--line); }
 .page { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gizmo { color: var(--muted); font-size: 12px; white-space: nowrap; }
-.gizmo::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 50%; background: var(--line); }
-.gizmo.on::before { background: var(--good); }
+.gizmo::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 50%; background: var(--good); }
 button { font: inherit; color: inherit; padding: 3px 10px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); cursor: pointer; }
 button:hover { background: var(--accent-soft); }
 button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }

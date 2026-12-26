@@ -2,6 +2,7 @@
 
 import { GizmoLink } from "./gizmoLink.ts";
 import { scanTab, showOnPage, type PageField } from "./pageLink.ts";
+import { FormSheet } from "../sheet/formSheet.ts";
 import { RowView } from "./rowView.ts";
 import { sendRows } from "./sendRows.ts";
 import { wirePaste } from "./wirePaste.ts";
@@ -20,14 +21,16 @@ const REOPEN = "Can't read this page. Go to it and click the Thingamajig button 
 
 const gizmo = new GizmoLink(() => {
   const label = $("gizmo");
-  label.textContent = gizmo.cells ? `Gizmo: ${gizmo.cells.active}` : "Gizmo not linked";
-  label.title = gizmo.cells ? "Type =A1 to use a cell" : "Open Gizmo and click its 🔗 button";
-  label.classList.toggle("on", gizmo.cells !== null);
-  paintHints();
+  label.hidden = gizmo.cells === null;
+  label.textContent = gizmo.cells ? `Gizmo: ${gizmo.cells.active}` : "";
+  label.title = "Linked. Type =Gizmo!A1 to use a cell";
+  recalculate();
 });
 
-function paintHints(): void {
-  for (const row of rows) row.paintHint(gizmo.cells);
+/** Works out column C again. What the hints show is exactly what Send will send. */
+function recalculate(): void {
+  const sheet = new FormSheet(rows.map((r) => r.formRow), gizmo.cells);
+  rows.forEach((row, i) => row.showResolved(sheet.resolve(i)));
 }
 
 async function rescan(): Promise<void> {
@@ -38,7 +41,7 @@ async function rescan(): Promise<void> {
     $("page").textContent = tab.title ?? "";
     $("page").title = tab.url ?? "";
     showRows(fields);
-    say(fields.length ? `Found ${fields.length} ${fields.length === 1 ? "field" : "fields"}. Fill in column 3, then press Send.` : "No form fields on this page.");
+    say(fields.length ? `Found ${fields.length} ${fields.length === 1 ? "field" : "fields"}. Fill in column C, then press Send.` : "No form fields on this page.");
     send.disabled = stale || fields.length === 0;
   } catch {
     send.disabled = stale = true;
@@ -46,22 +49,23 @@ async function rescan(): Promise<void> {
   }
 }
 
-/** Draws the rows, keeping what was typed in column 3 for fields that are still there. */
+/** Draws the rows, keeping what was typed in column C for fields that are still there. */
 function showRows(fields: PageField[]): void {
   const key = (f: PageField) => `${f.frameId} ${f.selector} ${f.purpose}`;
   const typed = new Map(rows.map((r) => [key(r.field), r.input.value]));
-  rows = fields.map((f) => new RowView(f, (field) => void showOnPage(tabId, field).catch(() => say(REOPEN))));
+  rows = fields.map((f, i) => new RowView(f, i + 1, (field) => void showOnPage(tabId, field).catch(() => say(REOPEN))));
   for (const row of rows) row.input.value = typed.get(key(row.field)) ?? "";
   body.replaceChildren(...rows.map((r) => r.root));
-  paintHints();
+  recalculate();
 }
 
 async function sendAll(): Promise<void> {
   send.disabled = true;
-  const { filled, failed } = await sendRows(tabId, rows, gizmo.cells);
+  const { filled, failed } = await sendRows(tabId, rows);
+  recalculate(); // column D has changed
   if (stale) return; // the page moved on, and its own message is showing
   send.disabled = false;
-  if (!filled && !failed) say("Nothing to send yet. Fill in column 3 first.");
+  if (!filled && !failed) say("Nothing to send yet. Fill in column C first.");
   else say(`Filled ${filled}.${failed ? ` ${failed} didn't go in.` : ""} The form isn't submitted; check it and do that yourself.`);
 }
 
@@ -73,8 +77,8 @@ function inTurn(work: () => Promise<void>): void {
 
 scan.addEventListener("click", () => inTurn(rescan));
 send.addEventListener("click", () => inTurn(sendAll));
-body.addEventListener("input", paintHints);
-wirePaste(body, () => rows, (message) => { say(message); paintHints(); });
+body.addEventListener("input", recalculate);
+wirePaste(body, () => rows, (message) => { say(message); recalculate(); });
 chrome.runtime.onMessage.addListener((m) => { if (m.type === "scan" && m.tab === tabId) inTurn(rescan); });
 chrome.tabs.onUpdated.addListener((id, change) => {
   if (id !== tabId || change.status !== "loading") return;

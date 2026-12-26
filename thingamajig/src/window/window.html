@@ -8,13 +8,16 @@
   <body>
     <header>
       <span id="page" class="page"></span>
-      <span id="gizmo" class="gizmo"></span>
+      <span id="gizmo" class="gizmo" hidden></span>
       <button id="scan">Scan again</button>
       <button id="send" class="primary">Send</button>
     </header>
     <main>
       <table>
-        <thead><tr><th>Field on page</th><th>What it's for</th><th>Fill with</th><th>In it now</th></tr></thead>
+        <thead><tr>
+          <th class="number"></th>
+          <th><b>A</b> Field on page</th><th><b>B</b> What it's for</th><th><b>C</b> Fill with</th><th><b>D</b> In it now</th>
+        </tr></thead>
         <tbody id="rows"></tbody>
       </table>
     </main>

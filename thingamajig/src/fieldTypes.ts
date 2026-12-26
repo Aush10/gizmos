@@ -3,11 +3,11 @@
 export type FieldKind = "text" | "password" | "number" | "date" | "choice" | "tick" | "radio" | "rich";
 
 export interface ScannedField {
-  /** Where the field is on the page (column 1). */
+  /** Where the field is on the page (column A). */
   selector: string;
-  /** What the field is for (column 2). */
+  /** What the field is for (column B). */
   purpose: string;
-  /** What's in it now (column 4). */
+  /** What's in it now (column D). */
   current: string;
   kind: FieldKind;
 }

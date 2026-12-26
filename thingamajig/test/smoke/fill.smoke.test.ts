@@ -19,7 +19,7 @@ async function message(text: RegExp): Promise<void> {
 const onPage = <T>(js: string) => o.page.evaluate(js) as Promise<T>;
 
 test("scan lists what a person can fill, and nothing hidden or locked", async () => {
-  assert.deepEqual(await win.locator("#rows tr td:nth-child(2)").allInnerTexts(), [
+  assert.deepEqual(await win.locator("#rows tr td:nth-child(3)").allInnerTexts(), [
     "Full name", "Email address", "Amount", "When", "Country", "Send news", "Size", "Password", "Code",
     "Controlled", "Stubborn", "Notes", "Shadow", "Inside frame",
   ]);
@@ -28,16 +28,28 @@ test("scan lists what a person can fill, and nothing hidden or locked", async ()
   assert.equal(await row("Password").locator(".current").innerText(), "••••••", "passwords aren't read out");
 });
 
+test("on its own: does its own maths and never mentions Gizmo", async () => {
+  assert.equal(await win.locator("#gizmo").isVisible(), false);
+  await entry("Amount").fill("=1200*1.08");
+  await entry("Full name").fill('="Total: "&TEXT(C3, "$#,##0.00")');
+  await win.click("#send");
+  await message(/^Filled 2\./);
+  assert.deepEqual(await onPage("[f.amount.value, who.value]"), ["1296", "Total: $1,296.00"]);
+  assert.doesNotMatch(await win.locator("body").innerText(), /gizmo/i);
+  await entry("Amount").fill("=Budget!A1");
+  assert.match(await row("Amount").locator(".hint").innerText(), /open Gizmo and click/);
+});
+
 test("Send fills every kind of field from typed values and Gizmo cells", async () => {
   const gizmo = await fakeGizmo({
     app: "gizmo", active: "Budget",
-    workspaces: [{ name: "Budget", cells: { A1: { text: "$1,234.50" }, A2: { text: "#REF!", error: true } } }, { name: "My Trip", cells: { B2: { text: "12/9/2026" } } }],
+    workspaces: [{ name: "Budget", cells: { A1: { text: "$1,234.50", value: 1234.5 }, A2: { text: "#REF!", error: true } } }, { name: "My Trip", cells: { B2: { text: "12/9/2026" } } }],
   });
   try {
-    await win.locator("#gizmo", { hasText: "Gizmo: Budget" }).waitFor();
+    await win.locator("#gizmo", { hasText: "Gizmo: Budget" }).waitFor({ timeout: 8000 });
     const typed = {
-      "Full name": "Ada", "Amount": "=A1", "When": "='My Trip'!B2", "Country": "france", "Send news": "TRUE", "Size": "Large",
-      "Code": "toolong", "Controlled": "hi", "Stubborn": "nope", "Notes": "new note", "Shadow": "dark", "Inside frame": "in", "Email address": "=A2",
+      "Full name": "Ada", "Amount": "=Gizmo!A1", "When": "='My Trip'!B2", "Country": "france", "Send news": "TRUE", "Size": "Large",
+      "Code": "toolong", "Controlled": "hi", "Stubborn": "nope", "Notes": "new note", "Shadow": "dark", "Inside frame": "in", "Email address": "=Budget!A2",
     };
     for (const [purpose, value] of Object.entries(typed)) await entry(purpose).fill(value);
     assert.equal(await row("Amount").locator(".hint").innerText(), "$1,234.50");
@@ -69,7 +81,7 @@ test("scanning again keeps what was typed; clicking a path points it out", async
   await win.click("#send");
   await win.click("#scan"); // straight away, on purpose: the scan has to wait its turn
   await message(/^Found 14/);
-  await win.locator("#rows tr td:nth-child(2)", { hasText: "Card number" }).waitFor();
+  await win.locator("#rows tr td:nth-child(3)", { hasText: "Card number" }).waitFor();
   assert.equal(await entry("Notes").inputValue(), "new note");
   assert.equal(await entry("Card number").inputValue(), "", "a different field starts blank");
   await row("Notes").locator(".where").click();
