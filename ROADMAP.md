@@ -85,7 +85,7 @@ Goal: a real grid you can click and type in, running in a browser, built from sm
 Waiting on Aush: a GitHub repo, then a first Windows build and a try-out (#20).
 
 Candidate cycles, in the order I'd do them:
-1. **Moving cells properly**: cut/paste re-points formulas and colour rules (#4, #9).
+1. **Moving cells properly**: cut/paste re-points formulas and colour rules (#4, #9). Done, with drag to move.
 2. **Column widths**: drag to resize, saved per workspace (#12).
 3. **Workspace tabs in creation order**, drag to reorder (#16).
 4. **Release polish**: auto-update and code signing for Windows (#21, #22).

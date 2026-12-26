@@ -2,6 +2,7 @@
 
 import type { AppState } from "../state/appState.ts";
 import { FORMAT_PRESETS } from "../engine.ts";
+import { menuCopy, menuPaste } from "./menuClipboard.ts";
 import { el } from "./elements.ts";
 import { openPopoverAt, inlineForm } from "./popover.ts";
 import { dropdownForm } from "./dropdownForm.ts";
@@ -28,9 +29,11 @@ export function openCellMenu(state: AppState, x: number, y: number): void {
 
     const cell = state.activeCell;
     panel.appendChild(el("div", "menu-title", state.selectionText));
-    item("Cut", act({ type: "cut" }));
-    item("Copy", act({ type: "copy" }));
-    item("Paste", act({ type: "paste" }));
+    item("Cut", () => { close(); void menuCopy(state, "cut"); });
+    item("Copy", () => { close(); void menuCopy(state, "copy"); });
+    item("Paste", () => { close(); void menuPaste(state); });
+    item("Fill down", act({ type: "fillFrom", direction: "down" }));
+    item("Fill right", act({ type: "fillFrom", direction: "right" }));
     panel.appendChild(el("hr"));
     item("Number format ▸", sub("Number format", () => formatList(state, close)));
     item(cell.checkbox ? "Remove checkboxes" : "Insert checkboxes", act({ type: "setCheckbox", on: !cell.checkbox }));

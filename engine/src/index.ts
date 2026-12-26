@@ -18,6 +18,8 @@ export { shiftFormula } from "./edits/shiftFormula.ts";
 export { fillSeries } from "./edits/fillSeries.ts";
 export { autofill } from "./edits/autofill.ts";
 export { copyCells, pasteCells, type Clipboard } from "./edits/copyPaste.ts";
+export { moveCells } from "./edits/moveCells.ts";
+export { fillEmptyCells, fillFromFirst, fillWithText } from "./edits/fillKeys.ts";
 export { EditHistory } from "./edits/editHistory.ts";
 export { parseBlock, blockToText, type CellBlock } from "./edits/cellBlock.ts";
 export { formatWithCode } from "./format/codes/formatWithCode.ts";

@@ -23,6 +23,7 @@ export function keyToAction(k: KeyInfo, editing: boolean, quick = false): Action
       const [dr, dc] = ARROWS[key];
       return { type: "commitEdit", then: dr > 0 ? "down" : dr < 0 ? "up" : dc > 0 ? "right" : "left" };
     }
+    if (key === "Enter" && k.mod) return { type: "commitEdit", then: "fill" }; // the whole selected block
     if (key === "Enter") return { type: "commitEdit", then: k.shift ? "up" : "down" };
     if (key === "Tab") return { type: "commitEdit", then: k.shift ? "left" : "right" };
     if (key === "Escape") return { type: "cancelEdit" };
@@ -32,14 +33,17 @@ export function keyToAction(k: KeyInfo, editing: boolean, quick = false): Action
     const lower = key.toLowerCase();
     if (lower === "z") return { type: k.shift ? "redo" : "undo" };
     if (lower === "y") return { type: "redo" };
-    if (lower === "c") return { type: "copy" };
-    if (lower === "x") return { type: "cut" };
-    if (lower === "v") return null; // the browser's paste event brings the text (see view/wireEvents.ts)
+    if (lower === "d") return { type: "fillFrom", direction: "down" };
+    if (lower === "r" && !k.shift) return { type: "fillFrom", direction: "right" };
+    if (key === "Enter") return { type: "fillOrEdit" };
+    // Ctrl+C, X and V must be left alone: the browser turns them into the copy, cut and paste events that
+    // view/wireClipboard.ts listens for. Claiming the key here stops those events and nothing gets copied.
     return null;
   }
   if (ARROWS[key]) return { type: "move", dRow: ARROWS[key][0], dCol: ARROWS[key][1], extend: !!k.shift };
   if (key === "Tab") return { type: "move", dRow: 0, dCol: k.shift ? -1 : 1 };
-  if (key === "Enter" || key === "F2") return { type: "startEdit" };
+  if (key === "Enter") return { type: "fillOrEdit" }; // fills a selected block, or edits the cell
+  if (key === "F2") return { type: "startEdit" };
   if (key === "Delete" || key === "Backspace") return { type: "clear" };
   if (key === " ") return { type: "toggleCheckbox" }; // only does something on a checkbox cell
   if (key === "F9") return { type: "recalc" };

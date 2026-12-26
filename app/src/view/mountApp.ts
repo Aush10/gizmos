@@ -7,6 +7,7 @@ import { renderNamesPanel } from "./namesPanel.ts";
 import { SuggestionBox } from "./suggestionList.ts";
 import { referenceClicks } from "./wireReferenceClicks.ts";
 import { openCellMenu } from "./cellMenu.ts";
+import { DragPreview } from "./dragPreview.ts";
 import { placeCopyMarker } from "./copyMarker.ts";
 import { el } from "./elements.ts";
 import { buildGrid, type GridDom } from "./buildGrid.ts";
@@ -48,10 +49,11 @@ export function mountApp(root: HTMLElement, state: AppState, ws: Workspaces | nu
   const handle = el("div", "fill-handle");
   const copyMarker = el("div", "copy-marker");
   copyMarker.hidden = true;
+  const preview = new DragPreview();
   const menu = el("div", "dropdown-menu");
   menu.hidden = true;
   let dom: GridDom = buildGrid(state.wb.rows, state.wb.cols);
-  wrap.append(dom.table, copyMarker, editor, handle, menu);
+  wrap.append(dom.table, copyMarker, preview.box, editor, handle, menu);
 
   const status = { message: el("span", "message"), stats: el("span", "stats") };
   const statusRow = el("div", "status-bar");
@@ -92,7 +94,7 @@ export function mountApp(root: HTMLElement, state: AppState, ws: Workspaces | nu
   };
   wireKeys(root, state, [editor, bar.input], (e) => suggestions.handleKey(e) || menuKey(e));
   for (const input of [editor, bar.input]) input.addEventListener("input", () => suggestions.update(input));
-  wireMouse(() => dom, wrap, handle, menu, state, {
+  wireMouse(() => dom, wrap, handle, menu, preview, state, {
     refs: referenceClicks(state, editor, bar.input),
     contextMenu: (_r, _c, x, y) => openCellMenu(state, x, y),
   });

@@ -9,13 +9,9 @@ Format: `#N [area] title` then a line on why it matters. Closed issues move to t
   formula Y's result and Y reads cells inside X's area, the check is skipped to avoid a false circular error. Rare; revisit with a dependency graph.
 - **#2 [engine] TEXT format gaps.** No fractions (`# ?/?`), elapsed time (`[h]:mm`), colours (`[Red]`), or
   locale-specific separators. Add if Aush uses them.
-- **#4 [engine] Cut/paste doesn't re-point other formulas.** In Sheets, moving A1 to C1 changes `=A1*2`
-  elsewhere to `=C1*2`. Gizmo moves the cell only. Needs a "rewrite references to a block" helper.
 - **#7 [engine] Grid view re-reads dropdown ranges for every dropdown cell.** Fine for small grids; cache per
   rule if a 50x26 grid full of dropdowns feels slow.
 - **#8 [engine] No "number between" or "date" validation**, only list/range dropdowns. Add if wanted.
-- **#9 [engine] Conditional rules don't move when cells are cut/pasted or the grid shrinks.** Rules keep their
-  typed range text. Pairs with #4.
 - **#12 [app] Column widths are fixed at 80px.** Resizable columns (drag the header edge), saved per workspace.
 - **#15 [app] Library changes are saved even if the workspace isn't**, and there's no undo for library edits.
   Probably fine (the library is meant to be global), but worth a confirm on delete.
@@ -47,9 +43,15 @@ Format: `#N [area] title` then a line on why it matters. Closed issues move to t
 - **#32 [thingamajig] Nothing is remembered between uses.** Saving which cell goes with which field, per page, would
   make repeat forms one click.
 - **#33 [thingamajig] Sharing with Gizmo is untested on Windows.** Needs a run of the new installer.
+- **#34 [engine] Moving cells doesn't update other workspaces.** `=Budget!A1` keeps pointing at A1 after Budget's A1 is
+  dragged elsewhere, because undo only covers one workspace.
+- **#35 [app] Right-click Paste on Windows may ask once for clipboard permission.** Untested there. The desktop shell can
+  allow it up front if the question is annoying.
 
 ## Closed
 
+- **#4 Cut/paste doesn't re-point other formulas** Done with drag to move: formulas, named ranges and dropdown lists follow.
+- **#9 Conditional rules don't move when cells are cut/pasted** Done for rules whose whole range moves.
 - **#19 Right-click menu has no keyboard shortcut** Done in cycle 8.
 - **#14 Named ranges and functions can't be edited in place** Done in cycle 8.
 - **#13 No visible marker for copied cells** Done in cycle 8.

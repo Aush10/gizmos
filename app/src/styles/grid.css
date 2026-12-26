@@ -29,4 +29,7 @@
 .dropdown-menu .choice { padding: 4px 8px; cursor: pointer; }
 .dropdown-menu .choice:hover, .dropdown-menu .choice.current { background: var(--accent-soft); }
 .dropdown-menu .choice.empty { color: var(--muted); cursor: default; }
+.grid-wrap.can-move .grid td, .grid-wrap.moving .grid td { cursor: move; }
+.grid-wrap.moving.copying .grid td { cursor: copy; }
+.drag-preview { position: absolute; z-index: 3; pointer-events: none; border: 2px dotted var(--accent); }
 .copy-marker { position: absolute; z-index: 3; pointer-events: none; border: 2px dashed var(--accent); }
