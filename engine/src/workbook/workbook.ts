@@ -7,7 +7,8 @@ import { parseFormula } from "../parser/parseFormula.ts";
 import { evaluate } from "../evaluator/evaluate.ts";
 import { toScalar } from "../coerce/toScalar.ts";
 import { ErrorValue } from "../values/errorValue.ts";
-import { parseCellInput, type CellEntry } from "./cellInput.ts";
+import { MAX_ROWS, MAX_COLS } from "./gridLimits.ts";
+import { parseCellInput, type CellEntry, type ConfigEntry } from "./cellInput.ts";
 import { NamedRangeTable } from "./namedRanges.ts";
 import { NamedFunctionTable } from "./namedFunctions.ts";
 import { Calculator } from "./calculator.ts";
@@ -19,11 +20,11 @@ import type { SheetLinks } from "./sheetLinks.ts";
 import { ExtrasTable } from "../extras/extrasTable.ts";
 import { ConditionalFormatList } from "../extras/conditionalFormats.ts";
 import { checkAgainstRule } from "../extras/validation.ts";
+import { gridConfig } from "../config/gridConfig.ts";
 import { displayCell } from "../format/displayCell.ts";
 import "../functions/allFunctions.ts";
 
-export const MAX_ROWS = 50;
-export const MAX_COLS = 26;
+export { MAX_ROWS, MAX_COLS };
 
 export class Workbook {
   name: string;
@@ -102,11 +103,15 @@ export class Workbook {
 
   /** Cell text as shown, using the cell's number format if it has one. */
   displayAt(row: number, col: number): string {
-    return displayCell(this.valueAt(row, col), this.entryAt(row, col)?.format ?? null, this.extras.get(row, col)?.numberFormat);
+    const entry = this.entryAt(row, col);
+    if (entry?.kind === "config") return entry.raw; // it has no value, so show what was typed
+    return displayCell(this.valueAt(row, col), entry?.format ?? null, this.extras.get(row, col)?.numberFormat);
   }
 
-  /** Why a cell shows an error, or null. */
+  /** Why a cell shows an error (or a configuration cell isn't working), or null. */
   explain(address: string): string | null {
+    const p = this.locate(address);
+    if (this.entryAt(p.row, p.col)?.kind === "config") return gridConfig(this).problems.get(toA1(p.row, p.col)) ?? null;
     const v = this.getValue(address);
     return v instanceof ErrorValue ? v.message || v.code : null;
   }
@@ -198,6 +203,13 @@ export class Workbook {
   formulaCells(): { row: number; col: number }[] {
     const out: { row: number; col: number }[] = [];
     for (const [k, e] of this.cells) if (e.kind === "formula") out.push(parseA1(k)!);
+    return out.sort((a, b) => a.row - b.row || a.col - b.col);
+  }
+
+  /** Configuration cells (starting with ^^) in reading order. */
+  configCells(): { row: number; col: number; entry: ConfigEntry }[] {
+    const out: { row: number; col: number; entry: ConfigEntry }[] = [];
+    for (const [k, entry] of this.cells) if (entry.kind === "config") out.push({ ...parseA1(k)!, entry });
     return out.sort((a, b) => a.row - b.row || a.col - b.col);
   }
 

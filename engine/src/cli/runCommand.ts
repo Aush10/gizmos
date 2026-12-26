@@ -5,6 +5,7 @@ import { Workbook } from "../workbook/workbook.ts";
 import { isA1 } from "../parser/cellAddress.ts";
 import { displayValue } from "../format/displayValue.ts";
 import { listFunctions } from "../functions/registry.ts";
+import { applyingConfigSize } from "../config/configSize.ts";
 import { ErrorValue } from "../values/errorValue.ts";
 import { printGrid } from "./printGrid.ts";
 import { HELP } from "./helpText.ts";
@@ -111,7 +112,7 @@ function cellCommand(s: Session, address: string, input: string): string {
     const why = s.wb.explain(address);
     return `${address.toUpperCase()}: ${raw || "(empty)"} → ${s.wb.getDisplay(address)}${why ? `  (${why})` : ""}`;
   }
-  historyFor(s).record(`Edit ${address.toUpperCase()}`, () => s.wb.setCell(address, input));
+  historyFor(s).record(`Edit ${address.toUpperCase()}`, () => applyingConfigSize(s.wb, () => s.wb.setCell(address, input)));
   return printGrid(s.wb);
 }
 

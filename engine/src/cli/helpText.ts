@@ -4,6 +4,7 @@ export const HELP = `
   A1 5                  put 5 in A1
   B1 =A1*[2+1]          put a formula in B1 (anything after the address is the input)
   A1                    show what A1 contains and why it errors, if it does
+  A1 ^^ size(8,4)       a configuration cell: size(rows, cols) here; color and bargrid show in the window
   = SUM(1,2)            quick calculation, not saved in a cell
   show                  print the grid
   size 6x8              change the grid to 6 rows x 8 columns
