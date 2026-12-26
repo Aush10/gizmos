@@ -2,7 +2,7 @@
 // The view calls dispatch(action), then redraws from this state.
 
 import {
-  Workbook, EditHistory, copyCells, pasteCells, autofill, toggleCheckbox, blockToText, growForSpills, type CellView, type Clipboard,
+  Workbook, EditHistory, copyCells, pasteCells, autofill, toggleCheckbox, blockToText, growForSpills, applyingConfigSize, type CellView, type Clipboard,
 } from "../engine.ts";
 import type { Action } from "./actions.ts";
 import { single, moveSelection, selectCell, selectedBlock, clampSelection, type Selection, type Block } from "./selection.ts";
@@ -210,10 +210,11 @@ export class AppState {
     this.sel = { active: { row: to.r1, col: to.c1 }, end: { row: to.r2, col: to.c2 } };
   }
 
-  /** Runs an edit with undo. If a result now spills past the edge, the grid grows to fit (same undo step). */
+  /** Runs an edit with undo. If a result now spills past the edge, the grid grows to fit (same undo step).
+   *  A new ^^ size(...) resizes it first. */
   private record(label: string, change: () => unknown): void {
     const grown = this.history.record(label, () => {
-      change();
+      applyingConfigSize(this.wb, change);
       return growForSpills(this.wb);
     });
     if (grown) this.message = { kind: "info", text: `Grid grew to ${grown.rows}x${grown.cols} to fit the result` };

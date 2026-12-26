@@ -4,6 +4,12 @@
 export { Workbook, MAX_ROWS, MAX_COLS } from "./workbook/workbook.ts";
 export type { CellView } from "./workbook/gridView.ts";
 export { growForSpills } from "./workbook/growForSpills.ts";
+export { CONFIG_COMMANDS } from "./config/configTypes.ts";
+export { CONFIG_COLOURS } from "./config/configColours.ts";
+export { isConfigText } from "./config/parseConfig.ts";
+export { gridConfig } from "./config/gridConfig.ts";
+export { applyingConfigSize } from "./config/configSize.ts";
+export type { Bar, CellBars } from "./config/barEdges.ts";
 export { SheetLinks } from "./workbook/sheetLinks.ts";
 export { MAX_ITERATIONS, DEFAULT_ITERATIONS, type IterationSettings } from "./workbook/iterationSettings.ts";
 export { NamedFunctionTable } from "./workbook/namedFunctions.ts";

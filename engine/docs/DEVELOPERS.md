@@ -41,6 +41,7 @@ See the main README for what Gizmo does. This page is for working on the code.
 | `src/workbook/` | The grid: cell input, named ranges, named functions, calculation, spills, links between sheets (`sheetLinks.ts`) |
 | `src/edits/` | Editing helpers for the UI: shifting references (`shiftFormula`), autofill series, copy/paste, undo/redo |
 | `src/extras/` | Cell extras: number formats, checkboxes, dropdowns (data validation) and conditional formatting rules |
+| `src/config/` | Configuration cells (`^^ color(...)`): reading them (`parseConfig`) and working out colours, bars and size |
 | `src/storage/` | Saving and opening workspaces and the shared function library |
 | `src/cli/` | The terminal version |
 | `test/` | One test file per area |

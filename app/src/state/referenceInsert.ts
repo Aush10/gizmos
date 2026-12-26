@@ -2,12 +2,15 @@
 // as long as the caret is somewhere a reference can go: right after =, an operator, ( or a comma.
 // Dragging then grows it into a range.
 
+import { isConfigText } from "../engine.ts";
+
 const REF_SLOT = /(^\s*=|[-+*/^&=<>(,;{[:%]|\b[A-Za-z_][\w.]*!)\s*$/;
 
 /** True when the text before the caret ends where a cell reference could start. */
 export function canInsertRef(text: string, caret: number): boolean {
-  if (!text.trimStart().startsWith("=")) return false;
   const before = text.slice(0, caret);
+  if (isConfigText(text)) return /[(,]\s*$/.test(before); // ^^ color( and then click the cells to colour
+  if (!text.trimStart().startsWith("=")) return false;
   if (((before.match(/"/g) ?? []).length % 2) === 1) return false;
   return REF_SLOT.test(before);
 }

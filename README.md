@@ -48,6 +48,25 @@ The `5×5` button changes the grid size. If a formula's result spills past the e
 (from a list you type or a range), colour rules (greater than, between, contains, custom formula...), and
 data bars (a bar behind each number, longest for the biggest, so a column of numbers reads like a chart).
 
+**Configuration cells.** Start a cell with `^^` and it sets up Gizmo instead of holding a value. Suggestions
+appear as you type, formulas treat the cell as blank, and clearing the cell takes its colours and bars away.
+
+![A grid set up with ^^ lines](journal/screens/config-cells.png)
+
+| Type this | What it does |
+|---|---|
+| `^^ color(BG, WH)` | Colours the whole background |
+| `^^ color(A1:B3, YL)` | Colours a range, or a named range: `^^ color(prices, YL)` |
+| `^^ color(under(), GN)` | Colours the cells below this one, down to the next `^^` cell. `under(4)` is 4 rows, `under(4, 2)` is 4 rows by 2 columns |
+| `^^ color(BG, BL, WH)` | A third part sets the text colour. Without it, Gizmo picks black or white so you can read it |
+| `^^ bargrid(5, 5, black, 5)` | Draws a bar every 5 rows and every 5 columns, black, 5 thick (1 to 10) |
+| `^^ bargrid(1, 1, RD, 2, A1:C4)` | The same, only in one area. Use 0 for rows or columns to skip that direction |
+| `^^ size(20, 20)` | Makes the grid 20 rows by 20 columns when you enter it. You can still resize by hand afterwards |
+
+Colours: `WH` white, `BK` black, `GY` grey, `RD` red, `OR` orange, `YL` yellow, `GN` green, `TL` teal, `BL` blue,
+`PU` purple, `PK` pink, `BR` brown, `TM` (the window's own colour), the full names, or a code like `#ffcc00`.
+When two lines disagree, the later one wins. To type text that really starts with `^^`, put `'` in front.
+
 **Saving** is automatic. The desktop app keeps each workspace as a file in **Documents\Gizmo**.
 
 **Loops (iterative calculation).** Normally a formula that refers back to itself, like `=A1+1` in A1, shows

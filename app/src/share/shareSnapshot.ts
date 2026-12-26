@@ -22,6 +22,7 @@ export function shareSnapshot(active: Workbook, activeGrid: CellView[][], all: W
 function shownCells(grid: CellView[][]): Record<string, SharedCell> {
   const cells: Record<string, SharedCell> = {};
   for (const c of grid.flat()) {
+    if (c.config) continue; // set-up lines like ^^ size(5, 5) aren't values
     // A tick box is drawn, not written, so share the TRUE or FALSE behind it.
     const text = c.checkbox ? (c.value === true ? "TRUE" : "FALSE") : c.display;
     if (text !== "") cells[c.address] = c.error ? { text, error: true } : { text };

@@ -62,7 +62,7 @@ export class SuggestionBox {
     if (!show) return;
     this.box.replaceChildren(...this.list!.items.map((s, i) => {
       const item = el("div", "suggestion" + (i === this.index ? " current" : ""));
-      item.append(el("code", "", s.syntax), el("span", "kind", s.kind === "function" ? "" : s.kind), el("div", "desc", s.description));
+      item.append(el("code", "", s.syntax), el("span", "kind", s.kind === "function" || s.kind === "setting" ? "" : s.kind), el("div", "desc", s.description));
       item.addEventListener("mousedown", (e) => { e.preventDefault(); this.pick(i); });
       return item;
     }));

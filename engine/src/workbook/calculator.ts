@@ -62,6 +62,7 @@ export class Calculator implements EvalContext {
     }
     const entry = this.wb.entryAt(row, col);
     if (entry?.kind === "value") return entry.value;
+    if (entry?.kind === "config") return null; // counts as blank in formulas
     if (entry?.kind === "badFormula") return entry.error;
     if (entry?.kind === "formula") return toScalar(this.finalResultAt(row, col));
     return this.spillAt(row, col) ?? null;

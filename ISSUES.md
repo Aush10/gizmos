@@ -47,6 +47,9 @@ Format: `#N [area] title` then a line on why it matters. Closed issues move to t
 - **#32 [thingamajig] Nothing is remembered between uses.** Saving which cell goes with which field, per page, would
   make repeat forms one click.
 - **#33 [thingamajig] Sharing with Gizmo is untested on Windows.** Needs a run of the new installer.
+- **#34 [app] Columns squeeze unevenly in a wide grid.** With 20 columns in a small window, empty columns shrink and
+  jump wider when you type in them. Pairs with #12 (column widths).
+- **#35 [engine] Ranges typed in ^^ cells don't move when the cell is copied or pasted.** `under()` does. Pairs with #9.
 
 ## Closed
 

@@ -1,11 +1,12 @@
 // Formula autocomplete: while typing "=SU", suggest SUM, SUMIF... plus your named functions and ranges.
 // Pure text logic; the view draws the list.
 
+import { configCatalog } from "./configSuggestions.ts";
 import { listFunctions, type Workbook } from "../engine.ts";
 
 export interface Suggestion {
   name: string;
-  kind: "function" | "named function" | "library function" | "named range";
+  kind: "function" | "named function" | "library function" | "named range" | "setting";
   syntax: string;
   description: string;
 }
@@ -29,8 +30,10 @@ export function catalogFor(wb: Workbook): Suggestion[] {
 
 /** Suggestions for the word just before the caret, or null when there's nothing to suggest. */
 export function suggest(text: string, caret: number, catalog: Suggestion[], limit = 8): SuggestionList | null {
-  if (!text.trimStart().startsWith("=")) return null;
   const before = text.slice(0, caret);
+  const config = configCatalog(before, catalog); // set when the cell starts with ^^
+  if (config) catalog = config;
+  else if (!text.trimStart().startsWith("=")) return null;
   if (insideString(before)) return null;
   const m = /[A-Za-z_][A-Za-z0-9_.]*$/.exec(before);
   if (!m) return null;
@@ -48,7 +51,7 @@ export function suggest(text: string, caret: number, catalog: Suggestion[], limi
 
 /** Puts a chosen suggestion into the text: functions get an opening bracket. Returns the new text and caret. */
 export function applySuggestion(text: string, caret: number, list: SuggestionList, pick: Suggestion): { text: string; caret: number } {
-  const insert = pick.kind === "named range" ? pick.name : pick.name + "(";
+  const insert = pick.kind === "named range" || pick.kind === "setting" ? pick.name : pick.name + "(";
   const next = text.slice(0, list.start) + insert + text.slice(caret);
   return { text: next, caret: list.start + insert.length };
 }
