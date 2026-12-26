@@ -5,6 +5,7 @@ import type { NamedFunctionTable } from "../workbook/namedFunctions.ts";
 import type { CellExtras } from "../extras/cellExtras.ts";
 import type { ConditionalRule } from "../extras/conditionalFormats.ts";
 import { defaultIteration, type IterationSettings } from "../workbook/iterationSettings.ts";
+import type { Scalar } from "../values/valueTypes.ts";
 import { parseA1 } from "../parser/cellAddress.ts";
 
 export const WORKSPACE_FORMAT = "gizmo-workspace";
@@ -29,6 +30,8 @@ export interface WorkspaceFile {
   conditionalFormats?: ConditionalRule[];
   /** Iterative calculation settings (older files without it open with it off). */
   iteration?: IterationSettings;
+  /** Formulas' last values, so loops carry on after reopening (see loopMemory.ts). */
+  loopValues?: Record<string, Scalar>;
 }
 
 export function workbookToFile(wb: Workbook): WorkspaceFile {
@@ -44,6 +47,7 @@ export function workbookToFile(wb: Workbook): WorkspaceFile {
     extras: wb.extras.toRecord(),
     conditionalFormats: wb.conditionalFormats.list(),
     iteration: { ...wb.iteration },
+    loopValues: wb.loopMemory.toRecord(),
   };
 }
 
@@ -57,6 +61,7 @@ export function workbookFromFile(data: unknown, library: NamedFunctionTable | nu
   for (const r of f.namedRanges ?? []) wb.defineNamedRange(r.name, r.refersTo, r.description ?? "");
   loadExtras(wb, f);
   for (const [addr, raw] of Object.entries(f.cells ?? {})) wb.setCell(addr, raw, { skipValidation: true });
+  wb.loopMemory.load(f.loopValues);
   return wb;
 }
 

@@ -15,4 +15,5 @@ export function restoreWorkbook(wb: Workbook, f: WorkspaceFile): void {
   for (const r of f.namedRanges) wb.defineNamedRange(r.name, r.refersTo, r.description ?? "");
   loadExtras(wb, f);
   for (const [addr, raw] of Object.entries(f.cells)) wb.setCell(addr, raw, { skipValidation: true });
+  wb.loopMemory.load(f.loopValues);
 }

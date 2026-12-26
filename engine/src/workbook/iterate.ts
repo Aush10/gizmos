@@ -1,6 +1,6 @@
 // Iterative calculation: when formulas loop back on themselves (allowed by IT(...) or the
 // workspace setting), recalculate the whole grid a few times. Each pass, a cell that is still being worked out reads its value from the
-// pass before (0 on the first pass). Stops at the iteration limit or once values settle.
+// pass before (on the first pass, its value from the last calculation, or 0). Stops at the iteration limit or once values settle.
 
 import type { Workbook } from "./workbook.ts";
 import type { Value } from "../values/valueTypes.ts";
@@ -8,10 +8,13 @@ import { Calculator } from "./calculator.ts";
 import { toScalar } from "../coerce/toScalar.ts";
 import { ErrorValue } from "../values/errorValue.ts";
 
-/** Runs the passes. `install` makes each pass the workbook's current calculator while it runs. */
-export function iterate(wb: Workbook, install: (calc: Calculator) => void): void {
+/**
+ * Runs the passes and returns the final values. `install` makes each pass the workbook's current
+ * calculator while it runs. `start` is what loops read on the first pass (their last values).
+ */
+export function iterate(wb: Workbook, install: (calc: Calculator) => void, start: Map<string, Value> = new Map()): Map<string, Value> {
   const { threshold } = wb.iteration;
-  let calc = new Calculator(wb);
+  let calc = new Calculator(wb, start);
   install(calc);
   let values = calc.computeAll();
   // The first pass finds the loops and how many passes they ask for.
@@ -25,6 +28,7 @@ export function iterate(wb: Workbook, install: (calc: Calculator) => void): void
     values = nextValues;
     if (settled) break;
   }
+  return values;
 }
 
 /** True when no cell changed by more than the threshold between two passes. */
