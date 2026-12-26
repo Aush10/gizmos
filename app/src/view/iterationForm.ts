@@ -1,4 +1,4 @@
-// The "Iterative calculation" row at the bottom of the grid-size panel: lets formulas loop back on
+// The "Iterative calculation" row at the bottom of the Grid size menu: lets formulas loop back on
 // themselves (e.g. A1 = A1+1) and sets how many times Gizmo recalculates them (1 to 5).
 // Kept to one short row so it fits in the small desktop window.
 

@@ -138,7 +138,7 @@ export class Calculator implements EvalContext {
   private loopValue(key: string): Value {
     const passes = this.loopPasses(key);
     if (passes === null) {
-      return err("#REF!", `Circular dependency detected involving ${key}. To allow it, wrap the formula in IT(...) or turn on Iterative calc under the grid-size button`);
+      return err("#REF!", `Circular dependency detected involving ${key}. To allow it, wrap the formula in IT(...) or turn on Iterative calc (right-click, then Grid size)`);
     }
     this.hitCycle = true;
     this.passesWanted = Math.max(this.passesWanted, passes);

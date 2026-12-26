@@ -28,3 +28,4 @@ export { FORMAT_PRESETS, resolveFormat } from "./format/presets.ts";
 export type { CellExtras, Validation } from "./extras/cellExtras.ts";
 export type { ConditionalRule, ConditionType, CellStyle } from "./extras/conditionalFormats.ts";
 export { DATA_BAR_COLOURS, type DataBar } from "./extras/dataBars.ts";
+export { usedCells, type UsedCells } from "./references/usedCells.ts";

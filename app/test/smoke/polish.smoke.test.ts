@@ -2,7 +2,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { openApp, cellText } from "./openApp.ts";
+import { openApp, cellText, gizmoMenu } from "./openApp.ts";
 
 const cell = (r: number, c: number) => `td[data-row="${r}"][data-col="${c}"]`;
 
@@ -29,7 +29,7 @@ test("copy marker, Shift+F10 menu, edit a name, autofill months", async () => {
     await page.mouse.up();
     assert.equal(await cellText(page, 3, 0), "Apr");
 
-    await page.click(".names-button");
+    await gizmoMenu(page, "Names panel");
     await page.fill('.name-form input[aria-label="Name"]', "rate");
     await page.fill('.name-form input[aria-label="Refers to"]', "0.1");
     await page.click(".name-form button");

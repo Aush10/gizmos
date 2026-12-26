@@ -41,15 +41,15 @@ Works in Chrome, Edge, Brave and other Chromium browsers.
 
 You can also copy a column of cells from Gizmo, Sheets or Excel and paste it: the values run down the rows.
 
-**Linking Gizmo.** Open the Gizmo desktop app and click **🔗** in its toolbar. The dot in Thingamajig turns green.
-Gizmo remembers the choice. Older copies of Gizmo don't have the 🔗 button, but copy and paste still works.
+**Linking Gizmo.** Open the Gizmo desktop app and right-click and choose **Share with Thingamajig**. The dot in Thingamajig turns green.
+Gizmo remembers the choice. Older copies of Gizmo don't have that choice, but copy and paste still works.
 
 **Dates** typed like `12/9/2026` are read month first.
 
 ## What it can see
 
 - It can only read a page after you click its button there, and only that tab. A different site needs a new click.
-- Nothing leaves your computer. Gizmo's cells are only offered to browser extensions on this computer, and only while 🔗 is on.
+- Nothing leaves your computer. Gizmo's cells are only offered to browser extensions on this computer, and only while sharing is on.
 - Saved passwords show as dots, never as text. Hidden and locked fields are left out.
 
 ## Not yet

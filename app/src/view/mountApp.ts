@@ -2,7 +2,11 @@
 
 import type { AppState } from "../state/appState.ts";
 import type { Workspaces } from "../state/workspaces.ts";
-import { buildToolbar, paintToolbar } from "./toolbar.ts";
+import { trackedCells } from "../state/cellTracker.ts";
+import { buildTrackerRow, paintTrackerRow } from "./trackerRow.ts";
+import { openGizmoMenu, type GizmoMenuParts } from "./gizmoMenu.ts";
+import { desktopToggles } from "./desktopToggles.ts";
+import { wireRightClick } from "./wireRightClick.ts";
 import { renderNamesPanel } from "./namesPanel.ts";
 import { SuggestionBox } from "./suggestionList.ts";
 import { referenceClicks } from "./wireReferenceClicks.ts";
@@ -32,14 +36,16 @@ export function mountApp(root: HTMLElement, state: AppState, ws: Workspaces | nu
     delete namesPanel.dataset.signature;
     render();
   };
-  const toolbar = buildToolbar(state, ws, toggleNames);
-  top.append(toolbar.root);
+  const menuParts: GizmoMenuParts = {
+    state, ws, names: { isOpen: () => namesOpen, toggle: toggleNames }, desktop: desktopToggles(state, ws),
+  };
   const bar = { address: el("div", "address"), input: el("input", "formula") };
   bar.input.spellcheck = false;
   bar.input.setAttribute("aria-label", "Formula");
   const barRow = el("div", "formula-bar");
   barRow.append(bar.address, el("span", "fx", "fx"), bar.input);
-  top.append(barRow);
+  const tracker = buildTrackerRow();
+  top.append(barRow, tracker);
 
   const wrap = el("div", "grid-wrap");
   const editor = el("input", "cell-editor");
@@ -68,13 +74,14 @@ export function mountApp(root: HTMLElement, state: AppState, ws: Workspaces | nu
       dom.table.replaceWith(next.table);
       dom = next;
     }
-    paintGrid(dom, state);
+    const tracked = trackedCells(state);
+    paintGrid(dom, state, tracked);
     paintFormulaBar(bar, state);
+    paintTrackerRow(tracker, tracked, state);
     paintStatus(status, state);
     placeCellEditor(editor, dom, state);
     placeFillHandle(handle, dom, state);
     placeCopyMarker(copyMarker, dom, state);
-    paintToolbar(toolbar, state, namesOpen);
     if (namesOpen) renderNamesPanel(namesPanel, state, toggleNames);
     if (!state.edit) suggestions.hide();
     if (!state.edit && (document.activeElement === editor || document.activeElement === document.body)) wrap.focus();
@@ -87,15 +94,16 @@ export function mountApp(root: HTMLElement, state: AppState, ws: Workspaces | nu
     if (state.edit || !(e.key === "ContextMenu" || (e.key === "F10" && e.shiftKey))) return false;
     e.preventDefault();
     const td = dom.cells[state.sel.active.row][state.sel.active.col].getBoundingClientRect();
-    openCellMenu(state, td.left + 8, td.bottom);
+    openCellMenu(menuParts, td.left + 8, td.bottom);
     return true;
   };
   wireKeys(root, state, [editor, bar.input], (e) => suggestions.handleKey(e) || menuKey(e));
   for (const input of [editor, bar.input]) input.addEventListener("input", () => suggestions.update(input));
   wireMouse(() => dom, wrap, handle, menu, state, {
     refs: referenceClicks(state, editor, bar.input),
-    contextMenu: (_r, _c, x, y) => openCellMenu(state, x, y),
+    contextMenu: (_r, _c, x, y) => openCellMenu(menuParts, x, y),
   });
+  wireRightClick(root, state, (x, y) => openGizmoMenu(menuParts, x, y));
   wireClipboard(state, [editor, bar.input]);
   wireFormulaBar(bar.input, editor, state);
   render();

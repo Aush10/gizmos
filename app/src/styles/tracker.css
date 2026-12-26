@@ -1,0 +1,6 @@
+/* The row of cells the formula uses, under the formula. */
+.tracker { display: flex; gap: 4px; height: 24px; padding: 0 6px 4px; overflow-x: auto; scrollbar-width: none; font-size: 11px; }
+.tracker-empty { padding: 2px 6px; color: var(--muted); }
+.tracker-tag { flex: none; max-width: 200px; padding: 1px 6px; border: 1px dashed var(--track); border-radius: 4px;
+  background: none; font: 11px var(--mono); cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tracker-tag.error { border-color: var(--error); color: var(--error); }
