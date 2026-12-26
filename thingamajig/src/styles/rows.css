@@ -1,7 +1,10 @@
 /* The four-column grid. */
 table { width: 100%; border-collapse: collapse; table-layout: fixed; }
 th { position: sticky; top: 0; z-index: 1; padding: 4px 8px; background: var(--head); text-align: left; font-size: 12px; font-weight: 600; }
-th:nth-child(1) { width: 20%; } th:nth-child(3) { width: 30%; }
+thead b { margin-right: 4px; color: var(--muted); }
+.number { width: 34px; }
+thead th:nth-child(2) { width: 20%; } thead th:nth-child(4) { width: 30%; }
+tbody th { position: static; padding: 7px 4px; border-bottom: 1px solid var(--line); color: var(--muted); font-weight: 400; text-align: center; vertical-align: top; }
 td { padding: 4px 8px; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
 .where { display: block; width: 100%; padding: 3px 0; border: 0; background: none; color: var(--accent); text-align: left;
   font: 12px/1.35 ui-monospace, "Cascadia Mono", Consolas, monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

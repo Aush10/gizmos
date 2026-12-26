@@ -1,4 +1,4 @@
-// Pasting several copied cells into column 3 fills the rows below too, one value per row.
+// Pasting several copied cells into column C fills the rows below too, one value per row.
 
 import { splitPaste } from "../values/splitPaste.ts";
 import type { RowView } from "./rowView.ts";

@@ -1,4 +1,4 @@
-// Reads what's in a field now (column 4). Passwords are never read out, only shown as dots.
+// Reads what's in a field now (column D). Passwords are never read out, only shown as dots.
 
 import type { FieldKind } from "../fieldTypes.ts";
 import { labelText } from "./fieldPurpose.ts";

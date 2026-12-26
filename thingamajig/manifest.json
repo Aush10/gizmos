@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Thingamajig",
-  "version": "0.1.0",
-  "description": "Fills in web forms from values you type or cells in Gizmo.",
+  "version": "0.2.0",
+  "description": "Fills in web forms from values you type and formulas. Links with Gizmo if you have it.",
   "minimum_chrome_version": "116",
   "permissions": ["activeTab", "scripting"],
   "host_permissions": ["http://127.0.0.1/*"],

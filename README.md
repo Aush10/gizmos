@@ -86,7 +86,7 @@ dates typed as `2026-12-09` or `12/9/2026` are read as dates, and named ranges c
 | [`engine/`](engine/) | The formula engine: parser, functions, cells, names, saving. No UI. Also a terminal version. |
 | [`app/`](app/) | The grid window, plain TypeScript, runs in any browser |
 | [`desktop/`](desktop/) | The Windows app (Tauri), wrapping `app/` |
-| [`thingamajig/`](thingamajig/) | A browser extension that fills in web forms from Gizmo cells |
+| [`thingamajig/`](thingamajig/) | A browser extension that fills in web forms. Works on its own, or with Gizmo |
 | `ROADMAP.md`, `ISSUES.md`, `journal/` | How the build was planned, what's left, and a log of each step |
 
 Run everything with `tools/check-all.sh` (engine tests, app tests, the app in headless Chrome, and the

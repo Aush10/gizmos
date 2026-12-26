@@ -73,6 +73,15 @@ export class Workbook {
     this.changed();
   }
 
+  /** Puts a ready-made value into a cell as it is: text stays text, even if it looks like a formula or a number. */
+  setValue(address: string, value: Scalar): void {
+    const p = this.locate(address);
+    const raw = value instanceof ErrorValue ? value.code : String(value ?? "");
+    if (value === null) this.cells.delete(toA1(p.row, p.col));
+    else this.cells.set(toA1(p.row, p.col), { raw, kind: "value", value });
+    this.changed();
+  }
+
   clearCell(address: string): void {
     this.setCell(address, "");
   }

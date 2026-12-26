@@ -1,9 +1,10 @@
 # Thingamajig
 
-A slingshot for web forms. It lists every field on a page, you fill in one column with typed values or
-[Gizmo](../README.md) cells, and **Send** drops them all into the form at once.
+A slingshot for web forms. It lists every field on a page, you fill in one column with values or formulas, and
+**Send** drops them all into the form at once. It works on its own, and it can also pull values from
+[Gizmo](../README.md) if you have it.
 
-![The Thingamajig window](../journal/screens/thingamajig-v0.1.png)
+![The Thingamajig window](../journal/screens/thingamajig-v0.2.png)
 
 ## Get it
 
@@ -18,31 +19,40 @@ Works in Chrome, Edge, Brave and other Chromium browsers.
 ## Using it
 
 1. On the page with the form, click the Thingamajig button (or press **Alt+Shift+F**).
-2. Fill in column 3. Leave a row blank to leave that field alone.
+2. Fill in column C. Leave a row blank to leave that field alone.
 3. Press **Send**. Thingamajig never submits the form, so check it over and do that yourself.
 
 | Column | What it shows |
 |---|---|
-| Field on page | Where the field is. Click it to see the field light up on the page |
-| What it's for | The field's label, or the closest thing the page has to one |
-| Fill with | What you want in it |
-| In it now | What it holds, and after Send, whether it went in |
+| **A** Field on page | Where the field is. Click it to see the field light up on the page |
+| **B** What it's for | The field's label, or the closest thing the page has to one |
+| **C** Fill with | What you want in it |
+| **D** In it now | What it holds, and after Send, whether it went in |
 
-**What you can put in column 3**
+**What you can put in column C**
 
 | Type | You get |
 |---|---|
 | `Ada Lovelace` | Exactly that |
-| `=A1` | Cell A1 of the workspace showing in Gizmo |
-| `=Budget!B2` or `='My Trip'!B2` | A cell from another Gizmo workspace |
+| `=1200*1.08` | The answer. The maths is built in |
+| `=C2*2`, `=SUM(C1:C3)` or `=D4+1` | Maths on other rows of this window. C is what you're filling in, D is what's on the page |
+| `=TODAY()`, `=UPPER("ada")`... | Any of [Gizmo's functions](../README.md#functions), with no need for Gizmo itself |
+| `=SEQUENCE(5)` | A list, running down the blank rows below |
 | `TRUE` or `FALSE` | A tick box ticked or not |
 | `France` | That choice in a dropdown or set of round buttons |
 | `'=A1` | The text `=A1` itself |
 
-You can also copy a column of cells from Gizmo, Sheets or Excel and paste it: the values run down the rows.
+You can also copy a column of cells from Sheets, Excel or Gizmo and paste it: the values run down the rows.
 
-**Linking Gizmo.** Open the Gizmo desktop app and click **🔗** in its toolbar. The dot in Thingamajig turns green.
-Gizmo remembers the choice. Older copies of Gizmo don't have the 🔗 button, but copy and paste still works.
+**With Gizmo (optional).** Open the Gizmo desktop app and click **🔗** in its toolbar. A green dot and the name of the
+workspace appear at the top of Thingamajig, and Gizmo remembers the choice. Then you can also use:
+
+| Type | You get |
+|---|---|
+| `=Gizmo!A1` | Cell A1 of the workspace showing in Gizmo |
+| `=Budget!B2` or `='My Trip'!B2` | A cell from a workspace by name |
+| `=Budget!B2*1.08` | Maths on a Gizmo cell |
+| `=Budget!A1:A5` | A column of cells, running down the blank rows below |
 
 **Dates** typed like `12/9/2026` are read month first.
 
@@ -67,7 +77,8 @@ extension in Chromium.
 |---|---|
 | `src/page/` | Runs in the web page: finds fields, reads them, fills them |
 | `src/window/` | The four-column window |
-| `src/gizmo/` | Reads Gizmo's shared cells (the other end is `app/src/share/` and `desktop/src-tauri/src/share.rs`) |
+| `src/sheet/` | The four columns as a small spreadsheet, using Gizmo's formula engine (built in) |
+| `src/gizmo/` | The optional link: reads Gizmo's shared cells (the other end is `app/src/share/` and `desktop/src-tauri/src/share.rs`) |
 | `src/values/` | Turns values into what each kind of field needs |
 
 ## Credits
