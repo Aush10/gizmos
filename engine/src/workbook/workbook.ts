@@ -13,6 +13,7 @@ import { NamedFunctionTable } from "./namedFunctions.ts";
 import { Calculator } from "./calculator.ts";
 import { iterate } from "./iterate.ts";
 import { loopRequest } from "./loopRequest.ts";
+import { LoopMemory } from "./loopMemory.ts";
 import { checkIteration, defaultIteration, type IterationSettings } from "./iterationSettings.ts";
 import { buildGridView, type CellView } from "./gridView.ts";
 import type { SheetLinks } from "./sheetLinks.ts";
@@ -45,6 +46,8 @@ export class Workbook {
   conditionalFormats = new ConditionalFormatList(() => this.changed());
   /** Iterative calculation (off by default: loops show #REF!). Change with setIteration. */
   iteration: IterationSettings = defaultIteration();
+  /** Each formula's last value, where loops carry on from (see loopMemory.ts). */
+  loopMemory = new LoopMemory();
   private cells = new Map<string, CellEntry>();
   private calc: Calculator | null = null;
 
@@ -70,6 +73,7 @@ export class Workbook {
     const key = toA1(p.row, p.col);
     if (entry) this.cells.set(key, entry);
     else this.cells.delete(key);
+    this.loopMemory.forget(key);
     this.changed();
   }
 
@@ -204,7 +208,10 @@ export class Workbook {
   /** Current calculation snapshot; rebuilt after any change here or in a linked sheet. */
   calculator(): Calculator {
     if (!this.calc || this.calc.linkVersion !== (this.links?.version ?? 0)) {
-      if (this.iteration.enabled || this.hasLoopRequest()) iterate(this, (c) => (this.calc = c));
+      if (this.iteration.enabled || this.hasLoopRequest()) {
+        const final = iterate(this, (c) => (this.calc = c), this.loopMemory.snapshot());
+        this.loopMemory.remember(final);
+      }
       else this.calc = new Calculator(this);
     }
     return this.calc!;

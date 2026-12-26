@@ -53,7 +53,9 @@ data bars (a bar behind each number, longest for the biggest, so a column of num
 **Loops (iterative calculation).** Normally a formula that refers back to itself, like `=A1+1` in A1, shows
 `#REF!`. To let one formula loop, wrap it in `IT`: `=IT(A1+1)` recalculates the loop 3 times, `=IT(A1+1, 5)`
 up to 5. To let every loop in a workspace run, click the `5×5` button and tick *Iterative calc* at the bottom.
-Loops start from 0 and stop early once the numbers stop changing by more than 0.05.
+Loops stop early once the numbers stop changing by more than 0.05. Like Sheets, a loop carries on from its last
+value each time something changes, so `=IT(IF(B1=0, A1, C1))` in C1 follows A1 while B1 is 0 and *holds* that
+value once B1 is 1. Typing into the cell itself starts it fresh from 0. Held values are saved with the workspace.
 
 **Errors explain themselves.** Select a cell showing `#REF!` or `#DIV/0!` and the bottom bar says why.
 

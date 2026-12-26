@@ -15,7 +15,7 @@ test("iterative calculation toggle in the grid-size panel", async () => {
     assert.equal(await cellText(page, 0, 0), "3");
     await page.fill('.iteration-form input[aria-label="Max iterations"]', "5");
     await page.press('.iteration-form input[aria-label="Max iterations"]', "Tab");
-    assert.equal(await cellText(page, 0, 0), "5");
+    assert.equal(await cellText(page, 0, 0), "8"); // carries on from 3, five more times
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();

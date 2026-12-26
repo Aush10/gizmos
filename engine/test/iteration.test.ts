@@ -13,7 +13,11 @@ test("a cell that adds to itself runs once per iteration", () => {
   const wb = makeBook({ A1: "=A1+1" });
   wb.setIteration({ enabled: true, maxIterations: 3, threshold: 0 });
   assert.equal(wb.getValue("A1"), 3);
+  // Loops carry on from their last value on the next calculation (like Sheets).
   wb.setIteration({ maxIterations: 5 });
+  assert.equal(wb.getValue("A1"), 8);
+  // Editing the cell itself starts it fresh.
+  wb.setCell("A1", "=A1+1");
   assert.equal(wb.getValue("A1"), 5);
 });
 
@@ -46,7 +50,7 @@ test("cells outside the loop are unaffected and still update", () => {
   assert.equal(wb.getValue("A1"), 20);
   assert.equal(wb.getValue("C1"), 20);
   wb.setCell("B1", "1");
-  assert.equal(wb.getValue("A1"), 2);
+  assert.equal(wb.getValue("A1"), 22); // carries on from 20
 });
 
 test("iteration settings are saved with the workspace", () => {
@@ -83,4 +87,31 @@ test("IT without a loop just returns its value, and times must be 1 to 5", () =>
   assert.equal(wb.getValue("A1"), 5);
   assert.equal(wb.getDisplay("A2"), "#VALUE!");
   assert.equal(wb.getDisplay("A3"), "#VALUE!");
+});
+
+test("a hold cell keeps its last value while the switch is on", () => {
+  // Aush's example: Q16 follows Q11 while Q15 is 0, and holds it once Q15 is 1.
+  const wb = makeBook({ Q11: "7", Q15: "0", Q16: "=IT(IF(Q15=0, Q11, Q16))" }, 20, 20);
+  assert.equal(wb.getValue("Q16"), 7);
+  wb.setCell("Q15", "1");
+  assert.equal(wb.getValue("Q16"), 7);
+  wb.setCell("Q11", "9");
+  assert.equal(wb.getValue("Q16"), 7);
+  wb.setCell("Q15", "0");
+  assert.equal(wb.getValue("Q16"), 9);
+});
+
+test("a held value survives saving and reopening, and undo", async () => {
+  const { EditHistory } = await import("../src/edits/editHistory.ts");
+  const wb = makeBook({ Q11: "7", Q15: "0", Q16: "=IT(IF(Q15=0, Q11, Q16))" }, 20, 20);
+  assert.equal(wb.getValue("Q16"), 7);
+  wb.setCell("Q15", "1");
+  wb.setCell("Q11", "9");
+  assert.equal(wb.getValue("Q16"), 7);
+  const back = workbookFromFile(JSON.parse(JSON.stringify(workbookToFile(wb))));
+  assert.equal(back.getValue("Q16"), 7);
+  const history = new EditHistory(back);
+  history.record("edit", () => back.setCell("Q20", "x"));
+  history.undo();
+  assert.equal(back.getValue("Q16"), 7);
 });
