@@ -2,11 +2,11 @@
 // The view calls dispatch(action), then redraws from this state.
 
 import {
-  Workbook, EditHistory, copyCells, pasteCells, autofill, toggleCheckbox, blockToText, growForSpills, type CellView, type Clipboard,
+  Workbook, EditHistory, copyCells, pasteCells, autofill, moveCells, fillEmptyCells, fillFromFirst, fillWithText, parseBlock, toggleCheckbox, blockToText, growForSpills, type CellView, type Clipboard,
 } from "../engine.ts";
 import type { Action } from "./actions.ts";
 import { single, moveSelection, selectCell, selectedBlock, clampSelection, type Selection, type Block } from "./selection.ts";
-import { cellsToText, textToCells } from "./clipboardText.ts";
+import { cellsToText, textToCells, plainLineEnds } from "./clipboardText.ts";
 import { fillTarget } from "./fillTarget.ts";
 import { runNameAction } from "./nameActions.ts";
 import { runExtrasAction } from "./extrasActions.ts";
@@ -115,6 +115,11 @@ export class AppState {
       case "toggleCheckbox": return this.toggle(a.row ?? this.sel.active.row, a.col ?? this.sel.active.col);
       case "pickChoice": this.edit = { text: a.value, where: "cell" }; return this.commit("stay");
       case "fill": return this.fill(a.toRow, a.toCol);
+      case "fillFrom":
+        this.record(`Fill ${a.direction} ${this.selectionText}`, () => fillFromFirst(this.wb, this.selectionText, a.direction));
+        return;
+      case "fillOrEdit": return this.fillOrEdit();
+      case "moveCells": return this.moveCells(a.toRow, a.toCol, !!a.copy);
       case "resize":
         // No auto-grow here: if you shrink the grid on purpose, it stays shrunk.
         this.history.record("Resize grid", () => this.wb.resize(a.rows, a.cols));
@@ -151,12 +156,19 @@ export class AppState {
     const { row, col } = this.sel.active;
     const address = this.activeCell.address;
     const text = this.edit.text;
+    if (then === "fill" && this.selectionText !== address) {
+      // The block stays selected, so you can see what was filled.
+      this.record(`Fill ${this.selectionText}`, () => fillWithText(this.wb, this.selectionText, text, row, col));
+      this.copiedBlock = null;
+      this.edit = null;
+      return;
+    }
     if (text !== this.activeCell.input) {
       this.record(`Edit ${address}`, () => this.wb.setCell(address, text));
       this.copiedBlock = null;
     }
     this.edit = null;
-    const [dr, dc] = STEP[then];
+    const [dr, dc] = STEP[then] ?? STEP.stay;
     this.sel = moveSelection(single(row, col), dr, dc, this.wb.rows, this.wb.cols);
   }
 
@@ -180,15 +192,20 @@ export class AppState {
   }
 
   private paste(text?: string): void {
-    const ours = this.clip && (text === undefined || text === this.clipText);
+    const ours = this.clip && (text === undefined || plainLineEnds(text) === plainLineEnds(this.clipText ?? ""));
     const clip: Clipboard | null = ours
       ? this.clip
-      : text !== undefined
+      : text
         ? { cells: textToCells(text), extras: [], fromRow: this.sel.active.row, fromCol: this.sel.active.col, cut: false }
         : null;
-    if (!clip) return;
+    if (!clip) {
+      this.message = { kind: "info", text: text === undefined ? "Press Ctrl+V to paste from another app" : "There's no text on the clipboard to paste" };
+      return;
+    }
     const target = this.selectionText;
-    this.record(`Paste ${target}`, () => pasteCells(this.wb, clip, target));
+    let pasted = target;
+    this.record(`Paste ${target}`, () => { pasted = pasteCells(this.wb, clip, target, { grow: true }); });
+    this.selectRange(pasted);
     if (ours && clip.cut) { this.clip = null; this.clipText = null; this.copiedBlock = null; }
   }
 
@@ -210,13 +227,41 @@ export class AppState {
     this.sel = { active: { row: to.r1, col: to.c1 }, end: { row: to.r2, col: to.c2 } };
   }
 
-  /** Runs an edit with undo. If a result now spills past the edge, the grid grows to fit (same undo step). */
+  /** Enter on a block: fill its empty cells from the ones before them. Nothing to fill: edit the cell, as usual. */
+  private fillOrEdit(): void {
+    const range = this.selectionText;
+    let filled = false;
+    if (range !== this.activeCell.address) this.record(`Fill ${range}`, () => { filled = fillEmptyCells(this.wb, range); });
+    if (filled) this.message ??= { kind: "info", text: `Filled ${range}` };
+    else this.edit = { text: this.activeCell.input, where: "cell", quick: false };
+  }
+
+  private moveCells(toRow: number, toCol: number, copy: boolean): void {
+    const from = selectedBlock(this.sel);
+    if (from.r1 === toRow && from.c1 === toCol) return;
+    const range = this.selectionText;
+    let landed = range;
+    this.record(`${copy ? "Copy" : "Move"} ${range}`, () => { landed = moveCells(this.wb, range, toRow, toCol, copy); });
+    this.selectRange(landed);
+    // Cells that were waiting to be pasted may not be where they were.
+    if (!copy) { this.clip = null; this.clipText = null; this.copiedBlock = null; }
+  }
+
+  private selectRange(range: string): void {
+    const b = parseBlock(range);
+    this.sel = { active: { row: b.r1, col: b.c1 }, end: { row: b.r2, col: b.c2 } };
+  }
+
+  /** Runs an edit with undo. If a paste, a move or a spill needs more room, the grid grows to fit (same undo step). */
   private record(label: string, change: () => unknown): void {
-    const grown = this.history.record(label, () => {
+    const { rows, cols } = this.wb;
+    this.history.record(label, () => {
       change();
-      return growForSpills(this.wb);
+      growForSpills(this.wb);
     });
-    if (grown) this.message = { kind: "info", text: `Grid grew to ${grown.rows}x${grown.cols} to fit the result` };
+    if (this.wb.rows !== rows || this.wb.cols !== cols) {
+      this.message = { kind: "info", text: `Grid grew to ${this.wb.rows}x${this.wb.cols} to fit the result` };
+    }
     this.changed();
   }
 

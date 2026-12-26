@@ -26,7 +26,10 @@ in the `app` folder, then open `app/dist/index.html`.
 | Pick a function | Suggestions appear as you type; **↑ ↓** to choose, **Tab** to insert |
 | Select a block | Drag, or **Shift**+click, or **Shift**+arrows. The bottom bar shows Sum · Avg · Count |
 | Autofill | Drag the small square at the corner of the selection: `1, 2` → `3, 4, 5`, `Jan` → `Feb`, `Item 1` → `Item 2`, formulas shift |
-| Copy and paste | **Ctrl+C / Ctrl+X / Ctrl+V**. Works with Sheets and Excel too |
+| Autofill from the keyboard | Select a block that starts with something and has empty cells after it, then press **Enter**. It never writes over anything |
+| Fill down or right | **Ctrl+D** copies the first row down, **Ctrl+R** copies the first column right. **Ctrl+Enter** while typing puts it in the whole selected block |
+| Copy and paste | **Ctrl+C / Ctrl+X / Ctrl+V**, or right-click. Works with Sheets and Excel too, and the grid grows to fit |
+| Move cells | Drag the border of the selection. Formulas that used those cells follow. Hold **Ctrl** to copy instead, **Esc** to call it off |
 | Undo | **Ctrl+Z**, redo **Ctrl+Y** |
 | Formats, tick boxes, dropdowns, colours | Right-click a cell (or **Shift+F10**) |
 | Show or hide Gizmo | **Ctrl+Alt+G** from anywhere (desktop app; if another app owns it, Ctrl+Alt+Shift+G or Ctrl+Alt+`) |

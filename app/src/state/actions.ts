@@ -9,7 +9,7 @@ export type Action =
   | { type: "select"; row: number; col: number; extend?: boolean }
   | { type: "startEdit"; initial?: string; where?: "cell" | "bar" }
   | { type: "editText"; text: string }
-  | { type: "commitEdit"; then?: "down" | "up" | "right" | "left" | "stay" }
+  | { type: "commitEdit"; then?: "down" | "up" | "right" | "left" | "stay" | "fill" }
   | { type: "cancelEdit" }
   | { type: "clear" }
   | { type: "undo" }
@@ -20,6 +20,9 @@ export type Action =
   | { type: "toggleCheckbox"; row?: number; col?: number }
   | { type: "pickChoice"; value: string }
   | { type: "fill"; toRow: number; toCol: number }
+  | { type: "fillFrom"; direction: "down" | "right" }
+  | { type: "fillOrEdit" }
+  | { type: "moveCells"; toRow: number; toCol: number; copy?: boolean }
   | { type: "resize"; rows: number; cols: number }
   | { type: "recalc" }
   | { type: "setIteration"; enabled: boolean; maxIterations: number }

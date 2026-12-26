@@ -1,8 +1,14 @@
 // Mouse: click to select, shift-click or drag to select a block, double-click to edit,
-// click a tick box to tick it, click the ▾ to open a dropdown, drag the fill handle to autofill.
+// click a tick box to tick it, click the ▾ to open a dropdown,
+// drag the fill handle to autofill, drag the border of the selection to move cells (Ctrl to copy them).
 
 import type { AppState } from "../state/appState.ts";
 import type { GridDom } from "./buildGrid.ts";
+import type { DragPreview } from "./dragPreview.ts";
+import { onSelectionEdge } from "./selectionEdge.ts";
+import { selectedBlock, type Block, type Pos } from "../state/selection.ts";
+import { moveTarget } from "../state/moveTarget.ts";
+import { fillTarget } from "../state/fillTarget.ts";
 import { openDropdown, closeDropdown } from "./dropdownMenu.ts";
 
 export interface MouseHooks {
@@ -17,8 +23,24 @@ function cellOf(target: EventTarget | null): { row: number; col: number } | null
   return td ? { row: Number(td.dataset.row), col: Number(td.dataset.col) } : null;
 }
 
-export function wireMouse(getDom: () => GridDom, wrap: HTMLElement, handle: HTMLElement, menu: HTMLElement, state: AppState, hooks: MouseHooks = {}): void {
-  let dragging: "select" | "fill" | null = null;
+export function wireMouse(getDom: () => GridDom, wrap: HTMLElement, handle: HTMLElement, menu: HTMLElement, preview: DragPreview, state: AppState, hooks: MouseHooks = {}): void {
+  let dragging: "select" | "fill" | "move" | null = null;
+  let grabbed: Pos = { row: 0, col: 0 };
+
+  const canGrab = (e: MouseEvent) => !state.edit && !e.shiftKey
+    && !(e.target as HTMLElement).classList.contains("dropdown-arrow") && onSelectionEdge(getDom(), state.sel, e.clientX, e.clientY);
+  const stop = () => {
+    dragging = null;
+    preview.hide();
+    wrap.classList.remove("moving", "copying");
+  };
+  /** The block a move or fill would cover if the mouse were let go over `at`. */
+  const landing = (at: Pos): Block | null => {
+    const b = selectedBlock(state.sel);
+    if (dragging === "fill") return fillTarget(b, at.row, at.col);
+    const to = moveTarget(b, grabbed, at);
+    return { r1: to.row, c1: to.col, r2: to.row + b.r2 - b.r1, c2: to.col + b.c2 - b.c1 };
+  };
 
   wrap.addEventListener("mousedown", (e) => {
     if (e.button !== 0) return;
@@ -27,6 +49,15 @@ export function wireMouse(getDom: () => GridDom, wrap: HTMLElement, handle: HTML
     if (!at) return;
     closeDropdown(menu);
     if (hooks.refs?.down(at.row, at.col)) { e.preventDefault(); return; }
+    if (canGrab(e)) {
+      dragging = "move";
+      // The border reaches a pixel or two into the cells next door; count that as the nearest selected cell.
+      const b = selectedBlock(state.sel);
+      grabbed = { row: Math.max(b.r1, Math.min(at.row, b.r2)), col: Math.max(b.c1, Math.min(at.col, b.c2)) };
+      wrap.classList.add("moving");
+      e.preventDefault();
+      return;
+    }
     if (state.edit) state.dispatch({ type: "commitEdit", then: "stay" });
     if (state.edit) return; // the edit was refused (e.g. not allowed by a dropdown); stay on it
     state.dispatch({ type: "select", row: at.row, col: at.col, extend: e.shiftKey });
@@ -40,16 +71,41 @@ export function wireMouse(getDom: () => GridDom, wrap: HTMLElement, handle: HTML
   wrap.addEventListener("mouseover", (e) => {
     const at = cellOf(e.target);
     if (at && hooks.refs?.over(at.row, at.col)) return;
+    if (at && (dragging === "move" || dragging === "fill")) {
+      const block = landing(at);
+      if (block) preview.show(getDom(), block);
+      else preview.hide();
+      return;
+    }
     if (dragging !== "select") return;
     if (at) state.dispatch({ type: "select", row: at.row, col: at.col, extend: true });
   });
 
+  wrap.addEventListener("mousemove", (e) => {
+    if (!dragging) wrap.classList.toggle("can-move", canGrab(e));
+    else if (dragging === "move") wrap.classList.toggle("copying", e.ctrlKey || e.metaKey);
+  });
+
+  // Escape while dragging changes nothing.
+  window.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || (dragging !== "move" && dragging !== "fill")) return;
+    stop();
+    e.stopPropagation();
+  }, true);
+
   window.addEventListener("mouseup", (e) => {
+    if (dragging === "move") {
+      const at = cellOf(document.elementFromPoint(e.clientX, e.clientY));
+      const to = at && moveTarget(selectedBlock(state.sel), grabbed, at);
+      const b = selectedBlock(state.sel);
+      if (to && (to.row !== b.r1 || to.col !== b.c1)) state.dispatch({ type: "moveCells", toRow: to.row, toCol: to.col, copy: e.ctrlKey || e.metaKey });
+      else if (at) state.dispatch({ type: "select", row: at.row, col: at.col }); // it was just a click on the edge
+    }
     if (dragging === "fill") {
       const at = cellOf(document.elementFromPoint(e.clientX, e.clientY));
       if (at) state.dispatch({ type: "fill", toRow: at.row, toCol: at.col });
     }
-    dragging = null;
+    stop();
     hooks.refs?.up();
   });
 
