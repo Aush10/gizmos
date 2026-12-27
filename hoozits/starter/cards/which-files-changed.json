@@ -1,0 +1,11 @@
+{
+  "name": "which-files-changed",
+  "purpose": "Find out whether any files in the Gizmo folder have changed since the last commit",
+  "askers": ["codex"],
+  "receiver": "claude",
+  "folder": "gizmo",
+  "words": "Check which files in this folder are new, changed or deleted since the last git commit. Only look: do not edit, commit or push anything. If there are any, answer changes-found and list them in details, one per line. If there are none, answer no-changes. If this folder is not a git repository, answer could-not-finish and say so in details.",
+  "access": "look-only",
+  "answers": ["changes-found", "no-changes", "could-not-finish"],
+  "minutesBetween": 1
+}

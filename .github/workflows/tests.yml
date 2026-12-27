@@ -29,3 +29,19 @@ jobs:
         with:
           name: thingamajig
           path: thingamajig/dist
+
+  # Hoozits starts other programs, which works differently on Windows, so it is tested on both.
+  hoozits:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Hoozits
+        working-directory: hoozits
+        shell: bash
+        run: npm ci && npm test && npx tsc --noEmit

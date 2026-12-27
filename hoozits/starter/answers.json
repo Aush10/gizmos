@@ -1,0 +1,15 @@
+{
+  "done": "Done.",
+  "partly-done": "Part of it is done. Your user has the details.",
+  "nothing-to-do": "There was nothing to do.",
+  "yes": "Yes.",
+  "no": "No.",
+  "changes-found": "Yes, there are changed files. Your user has the list.",
+  "no-changes": "No files have changed.",
+  "check-passed": "The check passed.",
+  "check-failed": "The check failed. Your user has the details.",
+  "file-not-found": "A file or folder wasn't found.",
+  "not-allowed": "That needs something this hoozit isn't allowed to do.",
+  "needs-user": "Your user has to decide this one.",
+  "could-not-finish": "It couldn't be finished. Your user has the details."
+}
