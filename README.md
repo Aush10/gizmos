@@ -87,6 +87,7 @@ dates typed as `2026-12-09` or `12/9/2026` are read as dates, and named ranges c
 | [`app/`](app/) | The grid window, plain TypeScript, runs in any browser |
 | [`desktop/`](desktop/) | The Windows app (Tauri), wrapping `app/` |
 | [`thingamajig/`](thingamajig/) | A browser extension that fills in web forms from Gizmo cells |
+| [`hoozits/`](hoozits/) | A separate tool: approved, prewritten messages that one AI can send another |
 | `ROADMAP.md`, `ISSUES.md`, `journal/` | How the build was planned, what's left, and a log of each step |
 
 Run everything with `tools/check-all.sh` (engine tests, app tests, the app in headless Chrome, and the
