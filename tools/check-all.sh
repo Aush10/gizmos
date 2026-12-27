@@ -11,9 +11,9 @@ step "engine types"   bash -c "cd '$root/engine' && npx tsc --noEmit"
 step "app tests"      bash -c "cd '$root/app' && npm test"
 step "app types"      bash -c "cd '$root/app' && npx tsc --noEmit"
 step "app smoke"      bash -c "cd '$root/app' && npm run smoke"
-step "thingamajig tests" bash -c "cd '$root/thingamajig' && npm test"
-step "thingamajig types" bash -c "cd '$root/thingamajig' && npx tsc --noEmit"
-step "thingamajig smoke" bash -c "cd '$root/thingamajig' && npm run smoke"
+step "thingamabob tests" bash -c "cd '$root/thingamabob' && npm test"
+step "thingamabob types" bash -c "cd '$root/thingamabob' && npx tsc --noEmit"
+step "thingamabob smoke" bash -c "cd '$root/thingamabob' && npm run smoke"
 if command -v cargo >/dev/null && command -v xvfb-run >/dev/null; then
   step "desktop smoke" bash -c "'$root/desktop/tools/smoke.sh'"
 else

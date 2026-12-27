@@ -1,9 +1,10 @@
-// The cells Gizmo shares with Thingamajig: what each cell shows, in every workspace.
-// Thingamajig reads this shape in thingamajig/src/gizmo/cellsTypes.ts; keep the two in step.
+// The cells Gizmo shares with Thingamabob: what each cell shows, in every workspace.
+// Thingamabob reads this shape in thingamabob/src/gizmo/cellsTypes.ts; keep the two in step.
 
 import type { CellView, Workbook } from "../engine.ts";
 
-export interface SharedCell { text: string; error?: boolean }
+/** What the cell shows, plus the number or TRUE/FALSE behind it (so $1,200.50 can still be used in maths). */
+export interface SharedCell { text: string; value?: number | boolean; error?: boolean }
 
 export interface SharedCells {
   app: "gizmo";
@@ -24,7 +25,11 @@ function shownCells(grid: CellView[][]): Record<string, SharedCell> {
   for (const c of grid.flat()) {
     // A tick box is drawn, not written, so share the TRUE or FALSE behind it.
     const text = c.checkbox ? (c.value === true ? "TRUE" : "FALSE") : c.display;
-    if (text !== "") cells[c.address] = c.error ? { text, error: true } : { text };
+    if (text === "") continue;
+    const value = c.checkbox ? c.value === true : c.value;
+    cells[c.address] = { text };
+    if (c.error) cells[c.address].error = true;
+    else if (typeof value === "number" || typeof value === "boolean") cells[c.address].value = value;
   }
   return cells;
 }

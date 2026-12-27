@@ -34,7 +34,7 @@ export function setPinned(pinned: boolean): Promise<boolean> {
   return invoke<boolean>("set_pinned", { pinned });
 }
 
-/** Lets Thingamajig read these cells from this computer (see desktop/src-tauri/src/share.rs). */
+/** Lets Thingamabob read these cells from this computer (see desktop/src-tauri/src/share.rs). */
 export function shareCells(cells: string): Promise<void> {
   return invoke<void>("share_cells", { cells });
 }
