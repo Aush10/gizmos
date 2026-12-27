@@ -1,9 +1,9 @@
 # Hoozits
 
 A bin of prewritten messages that lets one AI set another to work without writing its prompt.
-Codex asks for a hoozit by name, Claude gets the words you approved, and Codex gets back a canned answer.
+Codex sends a hoozit by name and Claude gets the words you approved. It's one-way: nothing goes back to Codex.
 
-This first version has one job, **which-files-changed**: Codex asks, Claude looks at your Gizmo folder,
+This first version has one job, **which-files-changed**: Codex sends it, Claude looks at your Gizmo folder,
 and you get the list. It can only look at files.
 
 ## What you need
@@ -19,8 +19,8 @@ and you get the list. It can only look at files.
 2. Pick **1**, then the number beside `which-files-changed`. Paste the path of your Gizmo folder when it asks.
 3. Read the words, then type `yes` to switch it on.
 4. Pick **4**, paste the line it shows into a terminal, and restart Codex.
-5. Ask Codex: *"Use hoozits to find out which files changed, and check the ticket until it answers."*
-6. In Hoozits, pick **2** to see the list of files. Codex is only told whether there are any.
+5. Ask Codex: *"Send the which-files-changed hoozit."*
+6. In Hoozits, pick **2** a minute or so later to see the list of files.
 
 Move this folder later and you'll need to repeat step 4.
 
@@ -28,9 +28,11 @@ Move this folder later and you'll need to repeat step 4.
 
 - **Only you switch hoozits on.** An AI can suggest one, and it waits in the menu, switched off, until you've read it.
 - **Any change switches it off.** That covers the words, the answers and the folder.
+- **Codex only hears whether it was sent.** How the job went is in the menu under **2**, for whoever notices.
 - **Claude starts fresh each time.** It doesn't know what was said in a chat you have open.
 - **Each run uses your Claude plan**, the same as asking Claude yourself.
-- **The canned answers** are in `answers.json` in your Hoozits folder, which is in your home folder. You can edit them.
+- **The canned answers** are how a job can end in your history. You can edit them in `answers.json`,
+  in the Hoozits folder in your home folder.
 - **It isn't a lock.** An AI that can run any command on your computer could start Claude itself, or change the files
   in your Hoozits folder. Keep Codex asking you before it runs commands outside its project.
 
@@ -46,7 +48,7 @@ folder, with the real path: `"claudeCommand": ["C:\\path\\to\\claude.exe"]`
 | Folder | What it does |
 |---|---|
 | `src/cards` | Cards, canned answers and approvals |
-| `src/jostler` | The Jostler: checks each request, stops repeats and clashes, keeps the tickets |
+| `src/jostler` | The Jostler: checks each request, stops repeats and clashes, keeps the history |
 | `src/deliver` | Starts Claude and reads its answer |
 | `src/server` | The tools an asking AI gets, over MCP |
 | `src/admin` | The menu |

@@ -4,7 +4,7 @@ import { tools } from './tools.ts'
 type Message = { id?: string | number; method?: string; params?: Record<string, unknown> }
 
 const VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05']
-const instructions = 'Hoozits sends prewritten, user-approved messages to another AI. List them, ask for one by name, then check its ticket.'
+const instructions = 'Hoozits sends prewritten, user-approved messages to another AI. List them, then send one by name. Nothing comes back about how the job went.'
 
 export function handleMessage(message: Message, asker: string): object | undefined {
   if (message === null || typeof message !== 'object') return failure(null, -32600, 'Invalid request')

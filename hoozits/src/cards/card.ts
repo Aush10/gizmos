@@ -10,7 +10,7 @@ export type Card = {
   /** The exact words the receiving AI gets. */
   words: string
   access: 'look-only'
-  /** Names of canned answers from answers.json. */
+  /** How it can end, for the user's history: names of canned answers from answers.json. */
   answers: string[]
   minutesBetween: number
 }

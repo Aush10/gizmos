@@ -10,8 +10,13 @@ import { readClaudeOutput } from './readClaudeOutput.ts'
 /** No answer means the hoozit broke. */
 export type Outcome = { answer?: string; details: string }
 
-export async function runClaude(ready: ReadyCard, timeout: number): Promise<Outcome> {
+/** Throws if the folder or Claude itself is missing, so the asking AI isn't told that it was sent. */
+export function checkReady(ready: ReadyCard): void {
   if (!statSync(ready.folder, { throwIfNoEntry: false })?.isDirectory()) throw new Error(`The folder ${ready.folder} wasn't found.`)
+  if (!readSettings().claudeCommand) findClaude()
+}
+
+export async function runClaude(ready: ReadyCard, timeout: number): Promise<Outcome> {
   const [program, ...first] = readSettings().claudeCommand ?? findClaude()
   const output = await collect(program, [...first, ...claudeArguments(ready)], ready.folder, ready.card.words, timeout)
   return readClaudeOutput(output, Object.keys(ready.answers))

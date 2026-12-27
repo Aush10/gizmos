@@ -2,13 +2,15 @@
 import { mkdirSync, rmdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { approvedCard, type ReadyCard } from '../cards/approvals.ts'
-import { runClaude, type Outcome } from '../deliver/runClaude.ts'
+import { checkReady, runClaude, type Outcome } from '../deliver/runClaude.ts'
 import { paths } from '../paths.ts'
 import { readSettings } from '../settings.ts'
-import { isRunning, newTicket, recentJobs, saveJob, type Job } from './job.ts'
+import { isRunning, newId, recentJobs, saveJob, type Job } from './job.ts'
 import { replies } from './replies.ts'
 
-export type Started = { ticket: string; finished: Promise<void> } | { refused: string }
+export const BROKEN = 'That hoozit is broken.'
+
+export type Started = { job: string; finished: Promise<void> } | { refused: string }
 
 export function startJob(name: string, asker: string): Started {
   const settings = readSettings()
@@ -19,7 +21,7 @@ export function startJob(name: string, asker: string): Started {
   const minutes = settings.timeoutMinutes
   const now = Date.now()
   const job: Job = {
-    ticket: newTicket(), hoozit: name, asker, folder: ready.folder,
+    id: newId(), hoozit: name, asker, folder: ready.folder,
     startedAt: new Date(now).toISOString(), giveUpAt: new Date(now + minutes * 60_000 + 10_000).toISOString(),
   }
   // Several copies of hoozits can be open at once, so checking and claiming happen behind one lock.
@@ -31,7 +33,13 @@ export function startJob(name: string, asker: string): Started {
     return undefined
   })
   if (claimed) return { refused: claimed }
-  return { ticket: job.ticket, finished: finish(job, ready, minutes) }
+  try {
+    checkReady(ready)
+  } catch (error) {
+    saveJob({ ...job, finishedAt: new Date().toISOString(), answer: BROKEN, details: (error as Error).message })
+    return { refused: replies.notSent }
+  }
+  return { job: job.id, finished: finish(job, ready, minutes) }
 }
 
 async function finish(job: Job, ready: ReadyCard, minutes: number): Promise<void> {
@@ -41,8 +49,8 @@ async function finish(job: Job, ready: ReadyCard, minutes: number): Promise<void
   } catch (error) {
     outcome = { details: error instanceof Error ? error.message : String(error) }
   }
-  const reply = outcome.answer === undefined ? replies.broken : ready.answers[outcome.answer]
-  saveJob({ ...job, finishedAt: new Date().toISOString(), reply, details: outcome.details })
+  const answer = outcome.answer === undefined ? BROKEN : ready.answers[outcome.answer]
+  saveJob({ ...job, finishedAt: new Date().toISOString(), answer, details: outcome.details })
 }
 
 function withLock<T>(work: () => T): T | typeof replies.busy {

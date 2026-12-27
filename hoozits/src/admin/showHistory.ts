@@ -1,13 +1,13 @@
-// The last ten times a hoozit was asked for, with the details that the asking AI never saw.
+// The last ten hoozits sent and how each one went. Only the user sees this.
 import { isRunning, recentJobs } from '../jostler/job.ts'
 
 export function showHistory(): void {
   const jobs = recentJobs(10)
-  if (!jobs.length) console.log('Nothing has been asked for yet.')
+  if (!jobs.length) console.log('Nothing has been sent yet.')
   for (const job of jobs) {
-    const reply = job.reply ?? (isRunning(job) ? 'still working' : 'stopped before it answered')
-    console.log(`\n${new Date(job.startedAt).toLocaleString()}  ${job.asker} asked for ${job.hoozit}`)
-    console.log(`  Told ${job.asker}: ${reply}`)
+    const answer = job.answer ?? (isRunning(job) ? 'still working' : 'stopped before it answered')
+    console.log(`\n${new Date(job.startedAt).toLocaleString()}  ${job.asker} sent ${job.hoozit}`)
+    console.log(`  ${answer}`)
     if (job.details) console.log(printable(job.details).split('\n').map(line => `  | ${line}`).join('\n'))
   }
 }

@@ -1,17 +1,17 @@
 import assert from 'node:assert/strict'
-import { realpathSync } from 'node:fs'
+import { realpathSync, rmSync } from 'node:fs'
 import { test } from 'node:test'
 import { addCard, readCard } from '../src/cards/cardStore.ts'
-import { readJob } from '../src/jostler/job.ts'
+import { readJob, recentJobs } from '../src/jostler/job.ts'
 import { replies } from '../src/jostler/replies.ts'
-import { startJob } from '../src/jostler/startJob.ts'
+import { BROKEN, startJob } from '../src/jostler/startJob.ts'
 import { received, setUp, starter, switchOn } from './setUp.ts'
 
 async function run(name = starter) {
   const started = startJob(name, 'codex')
-  assert.ok('ticket' in started, JSON.stringify(started))
+  assert.ok('finished' in started, JSON.stringify(started))
   await started.finished
-  return readJob(started.ticket)!
+  return readJob(started.job)!
 }
 
 test('Claude gets exactly the stored words, in the right folder, held to looking', async () => {
@@ -24,7 +24,7 @@ test('Claude gets exactly the stored words, in the right folder, held to looking
   assert.ok(got.args.includes('--restricted') && got.args.includes('dontAsk') && got.args.includes('--strict-mcp-config'))
   const shape = JSON.parse(got.args[got.args.indexOf('--json-schema') + 1])
   assert.deepEqual(shape.properties.answer.enum, readCard(starter).answers)
-  assert.match(job.reply!, /changed files/)
+  assert.match(job.answer!, /files have changed/)
   assert.equal(job.details, 'secret-details.txt')
 })
 
@@ -33,7 +33,7 @@ for (const say of ['garbage', 'error', 'an-answer-not-on-the-card']) {
     setUp()
     process.env.STAND_IN_SAYS = say
     switchOn()
-    assert.equal((await run()).reply, replies.broken)
+    assert.equal((await run()).answer, BROKEN)
   })
 }
 
@@ -42,7 +42,7 @@ test('a run that hangs is stopped and reported as broken', async () => {
   process.env.STAND_IN_SAYS = 'hang'
   switchOn()
   const job = await run()
-  assert.equal(job.reply, replies.broken)
+  assert.equal(job.answer, BROKEN)
   assert.match(job.details!, /too long/)
 })
 
@@ -50,6 +50,14 @@ test('a missing Claude is reported as broken', async () => {
   setUp({ claudeCommand: ['/no/such/claude'] })
   switchOn()
   assert.match((await run()).details!, /could not be started/)
+})
+
+test('a folder that has gone is not reported as sent, and the user can see why', () => {
+  const { project } = setUp()
+  switchOn()
+  rmSync(project, { recursive: true })
+  assert.deepEqual(startJob(starter, 'codex'), { refused: replies.notSent })
+  assert.match(recentJobs(1)[0].details!, /wasn't found/)
 })
 
 test('refused: not approved, wrong asker, unknown, paused', () => {

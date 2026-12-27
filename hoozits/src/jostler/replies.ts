@@ -1,10 +1,9 @@
-// What hoozits itself can say to an asking AI. Everything else it says is a canned answer.
+// All that an asking AI ever hears: whether the hoozit went out. How the job went is for the user.
 export const replies = {
-  broken: 'That hoozit is broken. Your user has the details.',
-  unknown: 'There is no hoozit with that name switched on for you.',
-  paused: 'Hoozits is paused by the user.',
-  tooSoon: 'That hoozit was used very recently. Try again later.',
-  busy: 'Another hoozit is still working in that folder. Try again later.',
-  running: 'Still working. Check again in a little while.',
-  noTicket: 'There is no job with that ticket.',
+  sent: 'Sent. Nothing comes back to you, so carry on.',
+  notSent: "It couldn't be sent. Your user can see why in the hoozits menu.",
+  unknown: 'Not sent: no hoozit with that name is switched on for you.',
+  paused: 'Not sent: the user has paused hoozits.',
+  tooSoon: 'Not sent: that hoozit was sent very recently.',
+  busy: 'Not sent: another hoozit is still working in that folder.',
 } as const
