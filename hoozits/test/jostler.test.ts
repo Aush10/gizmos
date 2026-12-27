@@ -22,6 +22,7 @@ test('Claude gets exactly the stored words, in the right folder, held to looking
   assert.equal(got.words, readCard(starter).words)
   assert.equal(realpathSync(got.cwd), realpathSync(project))
   assert.ok(got.args.includes('--restricted') && got.args.includes('dontAsk') && got.args.includes('--strict-mcp-config'))
+  assert.deepEqual(JSON.parse(got.args[got.args.indexOf('--settings') + 1]), { crossSessionInbound: 'refuse' })
   const shape = JSON.parse(got.args[got.args.indexOf('--json-schema') + 1])
   assert.deepEqual(shape.properties.answer.enum, readCard(starter).answers)
   assert.match(job.answer!, /files have changed/)

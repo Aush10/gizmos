@@ -21,5 +21,7 @@ export function claudeArguments(ready: ReadyCard): string[] {
     // No tool servers, so one hoozit can't set off another.
     '--strict-mcp-config',
     '--mcp-config', '{"mcpServers":{}}',
+    // Other Claude sessions can message each other by default. This run takes only the stored words.
+    '--settings', '{"crossSessionInbound":"refuse"}',
   ]
 }
