@@ -1,4 +1,4 @@
-// The Thingamajig window: scans the tab it was opened for, shows the four columns, and fills the form on Send.
+// The Thingamabob window: scans the tab it was opened for, shows the four columns, and fills the form on Send.
 
 import { GizmoLink } from "./gizmoLink.ts";
 import { scanTab, showOnPage, type PageField } from "./pageLink.ts";
@@ -17,7 +17,7 @@ let rows: RowView[] = [];
 let stale = true;
 
 const say = (text: string) => { $("message").textContent = text; };
-const REOPEN = "Can't read this page. Go to it and click the Thingamajig button again.";
+const REOPEN = "Can't read this page. Go to it and click the Thingamabob button again.";
 
 const gizmo = new GizmoLink(() => {
   const label = $("gizmo");

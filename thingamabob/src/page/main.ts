@@ -5,4 +5,4 @@ import { scanFields } from "./scanFields.ts";
 import { checkFields, fillFields } from "./fillFields.ts";
 import { showField } from "./showField.ts";
 
-(globalThis as unknown as { thingamajig: PageTools }).thingamajig = { scan: scanFields, fill: fillFields, check: checkFields, show: showField };
+(globalThis as unknown as { thingamabob: PageTools }).thingamabob = { scan: scanFields, fill: fillFields, check: checkFields, show: showField };

@@ -13,6 +13,7 @@ export async function fetchCells(): Promise<SharedCells | null> {
 async function askPort(port: number): Promise<SharedCells | null> {
   try {
     const reply = await fetch(`http://127.0.0.1:${port}/cells`, {
+      // The header keeps the extension's first name, because copies of Gizmo already installed ask for it.
       headers: { "X-Thingamajig": "1" }, cache: "no-store", signal: AbortSignal.timeout(1000),
     });
     const data = reply.ok ? await reply.json() : null;

@@ -1,4 +1,4 @@
-// The shapes passed between the page side (scan and fill) and the Thingamajig window.
+// The shapes passed between the page side (scan and fill) and the Thingamabob window.
 
 export type FieldKind = "text" | "password" | "number" | "date" | "choice" | "tick" | "radio" | "rich";
 

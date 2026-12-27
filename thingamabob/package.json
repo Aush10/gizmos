@@ -1,6 +1,6 @@
 {
-  "name": "thingamajig",
-  "version": "0.2.0",
+  "name": "thingamabob",
+  "version": "0.2.1",
   "private": true,
   "description": "Browser extension that fills in web forms from typed values, formulas or Gizmo cells",
   "type": "module",

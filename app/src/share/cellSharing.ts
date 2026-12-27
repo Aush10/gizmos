@@ -1,4 +1,4 @@
-// Turns sharing with Thingamajig on and off (desktop app only), and sends the cells again after each change.
+// Turns sharing with Thingamabob on and off (desktop app only), and sends the cells again after each change.
 // Off until you turn it on; the choice is remembered.
 
 import type { AppState } from "../state/appState.ts";

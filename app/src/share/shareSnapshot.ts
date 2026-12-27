@@ -1,5 +1,5 @@
-// The cells Gizmo shares with Thingamajig: what each cell shows, in every workspace.
-// Thingamajig reads this shape in thingamajig/src/gizmo/cellsTypes.ts; keep the two in step.
+// The cells Gizmo shares with Thingamabob: what each cell shows, in every workspace.
+// Thingamabob reads this shape in thingamabob/src/gizmo/cellsTypes.ts; keep the two in step.
 
 import type { CellView, Workbook } from "../engine.ts";
 

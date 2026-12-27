@@ -1,4 +1,4 @@
-// Clicking the toolbar button opens a Thingamajig window for that tab, or brings back the one already open.
+// Clicking the toolbar button opens a Thingamabob window for that tab, or brings back the one already open.
 
 chrome.action.onClicked.addListener(async (tab) => {
   if (tab.id === undefined) return;

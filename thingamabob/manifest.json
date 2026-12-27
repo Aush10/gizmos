@@ -1,13 +1,13 @@
 {
   "manifest_version": 3,
-  "name": "Thingamajig",
-  "version": "0.2.0",
+  "name": "Thingamabob",
+  "version": "0.2.1",
   "description": "Fills in web forms from values you type and formulas. Links with Gizmo if you have it.",
   "minimum_chrome_version": "116",
   "permissions": ["activeTab", "scripting"],
   "host_permissions": ["http://127.0.0.1/*"],
   "background": { "service_worker": "background.js" },
-  "action": { "default_title": "Open Thingamajig for this page" },
+  "action": { "default_title": "Open Thingamabob for this page" },
   "commands": { "_execute_action": { "suggested_key": { "default": "Alt+Shift+F" } } },
   "icons": { "16": "icons/icon-16.png", "48": "icons/icon-48.png", "128": "icons/icon-128.png" }
 }

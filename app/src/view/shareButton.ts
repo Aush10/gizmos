@@ -1,4 +1,4 @@
-// Desktop only: the 🔗 button that lets the Thingamajig browser extension read Gizmo's cells.
+// Desktop only: the 🔗 button that lets the Thingamabob browser extension read Gizmo's cells.
 
 import type { AppState } from "../state/appState.ts";
 import type { Workspaces } from "../state/workspaces.ts";
@@ -10,7 +10,7 @@ export function shareButton(state: AppState, ws: Workspaces): HTMLButtonElement 
   const button = el("button", "tool share-button", "🔗");
   const paint = () => {
     button.classList.toggle("on", sharing.on);
-    button.title = sharing.on ? "Sharing cells with Thingamajig (click to stop)" : "Share cells with Thingamajig";
+    button.title = sharing.on ? "Sharing cells with Thingamabob (click to stop)" : "Share cells with Thingamabob";
   };
   const run = async (work: () => Promise<void>) => {
     try {

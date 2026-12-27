@@ -1,4 +1,4 @@
-// Lets the Thingamajig browser extension read Gizmo's cells: a tiny read-only web address that only this
+// Lets the Thingamabob browser extension read Gizmo's cells: a tiny read-only web address that only this
 // computer can reach (127.0.0.1). Nothing listens until sharing is first turned on, and nothing is given
 // out while it's off. Websites are refused: the request must carry a header that a web page can't send here.
 
@@ -8,7 +8,7 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 use tauri::State;
 
-/// Tried in order, in case another program has one (thingamajig/src/gizmo/fetchCells.ts asks the same ones).
+/// Tried in order, in case another program has one (thingamabob/src/gizmo/fetchCells.ts asks the same ones).
 const PORTS: [u16; 3] = [47615, 47616, 47617];
 const LONGEST_REQUEST: usize = 16 * 1024;
 const PATIENCE: Duration = Duration::from_secs(2);
@@ -99,6 +99,7 @@ fn is_allowed(request: &str) -> bool {
     let header = |name: &str| headers.iter().find(|(n, _)| n == name).map(|(_, v)| *v);
     let host_ok = header("host").is_some_and(|h| PORTS.iter().any(|p| h == format!("127.0.0.1:{p}")));
     let origin_ok = header("origin").is_none_or(|o| o.starts_with("chrome-extension://"));
+    // The header keeps Thingamabob's first name, so older copies of either program still work together.
     host_ok && origin_ok && header("x-thingamajig") == Some("1")
 }
 

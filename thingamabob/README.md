@@ -1,26 +1,27 @@
-# Thingamajig
+# Thingamabob
 
-A slingshot for web forms. It lists every field on a page, you fill in one column with values or formulas, and
+A bobber for web forms. It floats on top of the page, scans for things to hook, and hooks your values onto them: it
+lists every field, you fill in one column with values or formulas, and
 **Send** drops them all into the form at once. It works on its own, and it can also pull values from
 [Gizmo](../README.md) if you have it.
 
-![The Thingamajig window](../journal/screens/thingamajig-v0.2.png)
+![The Thingamabob window](../journal/screens/thingamajig-v0.2.png)
 
 ## Get it
 
 Works in Chrome, Edge, Brave and other Chromium browsers.
 
-1. Get the zip: open the latest green **Tests** run under **Actions** and download **thingamajig** from its Artifacts.
+1. Get the zip: open the latest green **Tests** run under **Actions** and download **thingamabob** from its Artifacts.
 2. Unzip it somewhere it can stay. The browser reads it from that folder every time.
 3. Go to `chrome://extensions` and turn on **Developer mode** (top right).
 4. Click **Load unpacked** and pick the unzipped folder.
-5. Click the puzzle piece in the toolbar and pin Thingamajig.
+5. Click the puzzle piece in the toolbar and pin Thingamabob.
 
 ## Using it
 
-1. On the page with the form, click the Thingamajig button (or press **Alt+Shift+F**).
+1. On the page with the form, click the Thingamabob button (or press **Alt+Shift+F**).
 2. Fill in column C. Leave a row blank to leave that field alone.
-3. Press **Send**. Thingamajig never submits the form, so check it over and do that yourself.
+3. Press **Send**. Thingamabob never submits the form, so check it over and do that yourself.
 
 | Column | What it shows |
 |---|---|
@@ -45,7 +46,7 @@ Works in Chrome, Edge, Brave and other Chromium browsers.
 You can also copy a column of cells from Sheets, Excel or Gizmo and paste it: the values run down the rows.
 
 **With Gizmo (optional).** Open the Gizmo desktop app and click **🔗** in its toolbar. A green dot and the name of the
-workspace appear at the top of Thingamajig, and Gizmo remembers the choice. Then you can also use:
+workspace appear at the top of Thingamabob, and Gizmo remembers the choice. Then you can also use:
 
 | Type | You get |
 |---|---|

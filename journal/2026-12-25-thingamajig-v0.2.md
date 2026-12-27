@@ -8,3 +8,5 @@ Aush: Thingamajig shouldn't need Gizmo to work, but should still benefit from it
 - **Changed:** `=A1` used to mean Gizmo's A1. Plain references now mean this window; Gizmo's is `=Gizmo!A1`.
 - **Gizmo's side:** it also shares the number behind each cell, so `$1,200.50` can be used in maths.
 - **Safety:** text that comes from a web page is never run as a formula.
+- **Renamed (Dec 26):** Aush named it Thingamabob, because it bobs on the surface, scans for things and hooks one thing
+  to another. Version 0.2.1 has the new name and a bobber icon. Older journal entries keep the old name.

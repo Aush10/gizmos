@@ -1,6 +1,6 @@
 // Smoke-test helper: starts Chromium with the built extension, a test page, and a stand-in for Gizmo.
 // Needs Chromium itself: Google Chrome no longer loads extensions from the command line.
-// Uses THINGAMAJIG_CHROMIUM if set, otherwise Playwright's own Chromium.
+// Uses THINGAMABOB_CHROMIUM if set, otherwise Playwright's own Chromium.
 
 import { chromium, type BrowserContext, type Page, type Worker } from "playwright-core";
 import { createServer, type Server } from "node:http";
@@ -19,8 +19,8 @@ export async function openExtension(): Promise<Opened> {
   const site = createServer((_q, r) => r.setHeader("Content-Type", "text/html").end(readFileSync(join(here, "form.html"))));
   // The extension may always reach 127.0.0.1, so the test can skip the real toolbar click.
   const url = `http://127.0.0.1:${await listen(site, 0)}/`;
-  const profile = mkdtempSync(join(tmpdir(), "thingamajig-"));
-  const executablePath = [process.env.THINGAMAJIG_CHROMIUM, "/opt/pw-browsers/chromium"].find((p) => p && existsSync(p));
+  const profile = mkdtempSync(join(tmpdir(), "thingamabob-"));
+  const executablePath = [process.env.THINGAMABOB_CHROMIUM, "/opt/pw-browsers/chromium"].find((p) => p && existsSync(p));
   const context = await chromium.launchPersistentContext(profile, {
     ...(executablePath ? { executablePath } : { channel: "chromium" }),
     args: ["--no-sandbox", `--disable-extensions-except=${dist}`, `--load-extension=${dist}`],
@@ -38,8 +38,8 @@ export async function openExtension(): Promise<Opened> {
   };
 }
 
-/** Opens Thingamajig for the page, as the toolbar button does. */
-export async function openThingamajig(o: Opened): Promise<Page> {
+/** Opens Thingamabob for the page, as the toolbar button does. */
+export async function openThingamabob(o: Opened): Promise<Page> {
   const opened = o.context.waitForEvent("page");
   await o.background.evaluate(async (url) => {
     const [tab] = await chrome.tabs.query({ url: url + "*" });

@@ -1,11 +1,11 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import type { Page } from "playwright-core";
-import { fakeGizmo, openExtension, openThingamajig, type Opened } from "./openExtension.ts";
+import { fakeGizmo, openExtension, openThingamabob, type Opened } from "./openExtension.ts";
 
 let o: Opened;
 let win: Page;
-before(async () => { o = await openExtension(); win = await openThingamajig(o); });
+before(async () => { o = await openExtension(); win = await openThingamabob(o); });
 after(() => o?.close());
 
 const row = (purpose: string) => win.locator("#rows tr").filter({ has: win.getByLabel(`Fill ${purpose} with`, { exact: true }) });
