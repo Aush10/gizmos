@@ -1,9 +1,11 @@
 """Types into a real PowerShell window and checks what comes back.
 
 Installs Doodad first, so run it only where that is fine: a CI machine, or with HOME set to a throwaway folder.
-Usage: python prompt_test.py [path to pwsh]
+Needs: pip install pyte (and pywinpty on Windows). Usage: python prompt_test.py [path to pwsh]
 """
 import os, re, subprocess, sys, tempfile, time
+
+import pyte
 
 PWSH = sys.argv[1] if len(sys.argv) > 1 else "pwsh"
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -12,12 +14,19 @@ os.environ["DOODAD_HOME"] = tempfile.mkdtemp(prefix="doodad-prompt-")
 WORK = tempfile.mkdtemp(prefix="doodad-work-")
 
 
+ROWS, COLUMNS = 50, 200
+
+
 class Terminal:
+    """A PowerShell window plus a picture of its screen, so tests read what a person would see."""
+
     def __init__(self):
+        self.screen = pyte.Screen(COLUMNS, ROWS)
+        self.stream = pyte.Stream(self.screen)
         args = [PWSH, "-NoLogo"]
         if WINDOWS:
             from winpty import PtyProcess
-            self.process = PtyProcess.spawn(args, cwd=WORK, dimensions=(50, 160))
+            self.process = PtyProcess.spawn(args, cwd=WORK, dimensions=(ROWS, COLUMNS))
         else:
             import fcntl, pty, struct, termios
             pid, self.fd = pty.fork()
@@ -25,8 +34,7 @@ class Terminal:
                 os.chdir(WORK)
                 os.environ["TERM"] = "xterm"
                 os.execvp(PWSH, args)
-            fcntl.ioctl(self.fd, termios.TIOCSWINSZ, struct.pack("HHHH", 50, 160, 0, 0))
-        self.seen = ""
+            fcntl.ioctl(self.fd, termios.TIOCSWINSZ, struct.pack("HHHH", ROWS, COLUMNS, 0, 0))
         if WINDOWS:
             import threading
             threading.Thread(target=self._pump, daemon=True).start()
@@ -34,7 +42,7 @@ class Terminal:
     def _pump(self):
         try:
             while True:
-                self.seen += self.process.read(4096)
+                self.stream.feed(self.process.read(4096))
         except EOFError:
             pass
 
@@ -45,7 +53,7 @@ class Terminal:
         import select
         if select.select([self.fd], [], [], 0.1)[0]:
             data = os.read(self.fd, 65536).decode("utf8", "replace")
-            self.seen += data
+            self.stream.feed(data)
             if "\x1b[6n" in data:
                 os.write(self.fd, b"\x1b[1;1R")  # the shell asks where the cursor is
 
@@ -55,7 +63,7 @@ class Terminal:
             time.sleep(0.02)
 
     def text(self):
-        return re.sub(r"\x1b\][^\x07]*\x07|\x1b\[[0-9;?]*[ -/]*[@-~]", "", self.seen)
+        return "\n".join(line.rstrip() for line in list(self.screen.display)).strip()
 
     def wait(self, wanted, seconds=30):
         end = time.time() + seconds
@@ -70,8 +78,13 @@ class Terminal:
         while time.time() < end:
             self._read()
 
-    def type(self, line, wanted):
-        self.seen = ""
+    def clear(self):
+        self.write("\x0c")  # Ctrl+L
+        self.settle(0.7)
+
+    def type(self, line, wanted, clear=True):
+        if clear:
+            self.clear()
         self.write(line + "\r")
         self.wait(wanted)
         self.settle(0.5)
@@ -85,7 +98,7 @@ def script(name):
 script("install-doodad.ps1")
 script("install-doodad.ps1")  # installing twice must be the same as once
 shell = Terminal()
-shell.wait(r"PS .*> ", 90)
+shell.wait(r"PS .*>", 90)
 shell.settle()
 
 # Marks are written so that the typed line itself can never look like the answer.
@@ -96,13 +109,13 @@ shell.type("doodad AV two n=30", r"\$n is now 30")
 shell.type("doodad>>two", r"n=30\s+mark-xxx")
 shell.type("doodad VV two", r"\$n\s+30\s+changed in this window")
 
-shell.seen = ""
+shell.clear()
 shell.write("doodad << two\r")
 shell.settle(3)
 if "mark-xxx" in shell.text() or "$n = 30" not in shell.text():
     raise SystemExit(f"FAIL: << should show the blob without running it:\n{shell.text()[-800:]}")
 print("  ok    doodad << two (shown, not run)")
-shell.type("", r"n=30\s+mark-xxx")
+shell.type("", r"n=30\s+mark-xxx", clear=False)
 print("  ok    Enter then runs it")
 
 shell.type("doodad << tow", r"Did you mean 'two'")
@@ -112,22 +125,22 @@ shell.type("doodad >> two | ForEach-Object { \"[$_]\" }", r"\[n=30\]")
 
 # A blob that is too long becomes a program.
 shell.type("doodad M long ('#' + 'y' * 3000)", r"full program instead\? \(y/n\)")
-shell.type("y", r"Made a program")
+shell.type("y", r"Made a program", clear=False)
 
 # Writing a blob in an editor. The "editor" here just writes one line into the file.
 editor = os.path.join(WORK, "editor.cmd" if WINDOWS else "editor.sh")
 with open(editor, "w") as f:
     f.write("@echo 6 * 7> %1\r\n@exit\r\n" if WINDOWS else "#!/bin/sh\necho '6 * 7' > \"$1\"\n")
 os.chmod(editor, 0o755)
-shell.type(f"$env:EDITOR = '{editor}'", r"PS .*> $")
+shell.type(f"$env:EDITOR = '{editor}'", r"PS .*>$")
 shell.type("doodad M sum", r"press Enter here")
 shell.settle(3)
-shell.type("", r"Saved sum \(5 of")
+shell.type("", r"Saved sum \(5 of", clear=False)
 shell.type("doodad >> sum", r"\b42\b")
 
 script("uninstall-doodad.ps1")
 fresh = Terminal()
-fresh.wait(r"PS .*> ", 90)
+fresh.wait(r"PS .*>", 90)
 fresh.settle()
 fresh.type("doodad list", r"not recognized")
 print("prompt test passed")

@@ -25,9 +25,8 @@ jobs:
       - name: Logic
         shell: pwsh
         run: ./tests/run-tests.ps1
-      - name: Terminal library
-        if: runner.os == 'Windows'
-        run: pip install pywinpty==2.0.15
+      - name: Terminal libraries
+        run: pip install pyte==0.8.2 ${{ runner.os == 'Windows' && 'pywinpty==2.0.15' || '' }}
       - name: Install and type at the prompt
         env:
           PYTHONIOENCODING: utf-8
