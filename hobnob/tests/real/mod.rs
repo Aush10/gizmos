@@ -104,22 +104,33 @@ pub fn drag(window: HWND, across: i32, down: i32, midway: impl FnOnce()) {
         move_mouse(x + across * step / STEPS, y + down * step / STEPS);
     }
     pause(200);
+    let now = edges(window);
+    println!("dragged from {from:?} by {across},{down}: now {now:?}");
     midway();
     press(MOUSEEVENTF_LEFTUP);
     pause(700);
 }
 
 fn move_mouse(x: i32, y: i32) {
-    unsafe { SetCursorPos(x, y) }.expect("the mouse should move");
-    // Says the mouse moved, as a hand would.
-    press(MOUSEEVENTF_MOVE);
-    pause(15);
+    // The mouse is told where to go as a share of the screen, out of 65536.
+    let (wide, high) = unsafe { (GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN)) };
+    let share = |place: i32, whole: i32| (place * 65536 + 32768) / whole;
+    send(MOUSEINPUT {
+        dx: share(x, wide),
+        dy: share(y, high),
+        dwFlags: MOUSEEVENTF_MOVE | MOUSEEVENTF_ABSOLUTE,
+        ..Default::default()
+    });
 }
 
 fn press(what: MOUSE_EVENT_FLAGS) {
-    let mouse = MOUSEINPUT { dwFlags: what, ..Default::default() };
+    send(MOUSEINPUT { dwFlags: what, ..Default::default() });
+    pause(100);
+}
+
+fn send(mouse: MOUSEINPUT) {
     let input = INPUT { r#type: INPUT_MOUSE, Anonymous: INPUT_0 { mi: mouse } };
     let sent = unsafe { SendInput(&[input], std::mem::size_of::<INPUT>() as i32) };
     assert_eq!(sent, 1, "Windows refused the mouse");
-    pause(15);
+    pause(20);
 }

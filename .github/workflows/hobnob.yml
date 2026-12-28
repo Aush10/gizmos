@@ -27,7 +27,7 @@ jobs:
       - name: Build hobnob.exe
         run: cargo build --release && cargo build --release --example plain_window
       - name: Drag real windows
-        run: cargo test --release --test real_windows -- --ignored --test-threads 1
+        run: cargo test --release --test real_windows -- --ignored --test-threads 1 --no-capture
         env:
           PLAIN_WINDOW: target/release/examples/plain_window.exe
           CHROME: C:\Program Files\Google\Chrome\Application\chrome.exe
