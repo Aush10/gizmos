@@ -1,0 +1,34 @@
+# Tests Doodad on Windows and Linux: its logic, then a real install with real typing at the prompt.
+name: Doodad
+on:
+  push:
+    paths: ["doodad/**", ".github/workflows/doodad.yml"]
+  pull_request:
+    paths: ["doodad/**", ".github/workflows/doodad.yml"]
+  workflow_dispatch:
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: doodad
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Logic
+        shell: pwsh
+        run: ./tests/run-tests.ps1
+      - name: Terminal library
+        if: runner.os == 'Windows'
+        run: pip install pywinpty==2.0.15
+      - name: Install and type at the prompt
+        env:
+          PYTHONIOENCODING: utf-8
+        run: python tests/prompt_test.py
