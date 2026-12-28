@@ -35,6 +35,7 @@ fn outline_shows() -> bool {
 #[test]
 #[ignore]
 fn gizmo_snaps_follows_and_comes_loose() {
+    clear_the_desk();
     let _notes = open_window("notes.exe", "Notes", [60, 60, 420, 360]);
     let _gizmo = open_window("gizmo.exe", "Gizmo", [560, 380, 300, 220]);
     let (notes, gizmo) = (window("Notes"), window("Gizmo"));
@@ -79,6 +80,7 @@ fn gizmo_snaps_follows_and_comes_loose() {
 fn thingamabob_in_chrome_snaps_and_gizmo_snaps_to_it() {
     let Ok(chrome) = std::env::var("CHROME") else { panic!("set CHROME to chrome.exe") };
     let profile = std::env::temp_dir().join("hobnob-chrome");
+    clear_the_desk();
     let _notes = open_window("notes.exe", "Notes", [20, 60, 300, 320]);
     let _thingamabob = open(
         Command::new(chrome)

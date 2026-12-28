@@ -3,7 +3,7 @@
 use std::process::{Child, Command};
 use std::time::{Duration, Instant};
 use windows::core::{BOOL, HSTRING};
-use windows::Win32::Foundation::{HWND, LPARAM, RECT};
+use windows::Win32::Foundation::{HWND, LPARAM, POINT, RECT};
 use windows::Win32::Graphics::Dwm::{DwmGetWindowAttribute, DWMWA_EXTENDED_FRAME_BOUNDS};
 use windows::Win32::UI::Input::KeyboardAndMouse::*;
 use windows::Win32::UI::WindowsAndMessaging::*;
@@ -55,6 +55,26 @@ pub fn window(title: &str) -> HWND {
     })
 }
 
+/// Minimizes whatever is already open, such as the console the tests run in, so nothing covers the test's windows.
+pub fn clear_the_desk() {
+    unsafe extern "system" fn minimize(window: HWND, _: LPARAM) -> BOOL {
+        if IsWindowVisible(window).as_bool() && GetWindowTextLengthW(window) > 0 {
+            let _ = ShowWindowAsync(window, SW_SHOWMINNOACTIVE);
+        }
+        true.into()
+    }
+    let _ = unsafe { EnumWindows(Some(minimize), LPARAM(0)) };
+    pause(700);
+}
+
+/// Fails with a clear reason when something covers the spot the mouse is about to take hold of.
+fn check_nothing_covers(window: HWND, x: i32, y: i32) {
+    let there = unsafe { GetAncestor(WindowFromPoint(POINT { x, y }), GA_ROOT) };
+    let mut class = [0u16; 64];
+    let length = unsafe { GetClassNameW(there, &mut class) } as usize;
+    assert!(there == window, "covered by a {} window", String::from_utf16_lossy(&class[..length]));
+}
+
 /// The edges a person sees.
 pub fn edges(window: HWND) -> RECT {
     let mut rect = RECT::default();
@@ -77,6 +97,7 @@ pub fn drag(window: HWND, across: i32, down: i32, midway: impl FnOnce()) {
     const STEPS: i32 = 20;
     let from = edges(window);
     let (x, y) = (from.left + 120, from.top + 14);
+    check_nothing_covers(window, x, y);
     move_mouse(x, y);
     press(MOUSEEVENTF_LEFTDOWN);
     for step in 1..=STEPS {
