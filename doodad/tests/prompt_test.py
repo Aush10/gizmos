@@ -130,7 +130,7 @@ shell.type("y", r"Made a program", clear=False)
 # Writing a blob in an editor. The "editor" here just writes one line into the file.
 editor = os.path.join(WORK, "editor.cmd" if WINDOWS else "editor.sh")
 with open(editor, "w") as f:
-    f.write("@echo 6 * 7> %1\r\n@exit\r\n" if WINDOWS else "#!/bin/sh\necho '6 * 7' > \"$1\"\n")
+    f.write("@>%1 echo 6 * 7\r\n@exit\r\n" if WINDOWS else "#!/bin/sh\necho '6 * 7' > \"$1\"\n")
 os.chmod(editor, 0o755)
 shell.type(f"$env:EDITOR = '{editor}'", r"PS .*>$")
 shell.type("doodad M sum", r"press Enter here")
