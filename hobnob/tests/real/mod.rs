@@ -102,7 +102,8 @@ pub fn is_minimized(window: HWND) -> bool {
 pub fn drag(window: HWND, across: i32, down: i32, midway: impl FnOnce()) {
     const STEPS: i32 = 20;
     let from = edges(window);
-    let (x, y) = (from.left + 120, from.top + 14);
+    // Clear of the icon on the left and the buttons on the right, even on a narrow window.
+    let (x, y) = (from.left + 60, from.top + 14);
     check_nothing_covers(window, x, y);
     move_mouse(x, y);
     press(MOUSEEVENTF_LEFTDOWN);

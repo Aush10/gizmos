@@ -47,6 +47,9 @@ Format: `#N [area] title` then a line on why it matters. Closed issues move to t
 - **#32 [thingamajig] Nothing is remembered between uses.** Saving which cell goes with which field, per page, would
   make repeat forms one click.
 - **#33 [thingamajig] Sharing with Gizmo is untested on Windows.** Needs a run of the new installer.
+- **#34 [hobnob] Untested on two screens, scaled screens and beside programs running as administrator.** Needs a
+  try on a real computer, along with the real Gizmo and Thingamabob.
+- **#35 [hobnob] Snaps aren't remembered** after the Hobnob closes or the computer restarts, and it doesn't start with Windows.
 
 ## Closed
 
