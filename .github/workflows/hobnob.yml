@@ -1,0 +1,39 @@
+# Tests the Hobnob on Windows, with real windows and a real mouse, and keeps hobnob.exe for download.
+name: Hobnob
+on:
+  push:
+    paths: ["hobnob/**", ".github/workflows/hobnob.yml"]
+  pull_request:
+    paths: ["hobnob/**", ".github/workflows/hobnob.yml"]
+  workflow_dispatch:
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: hobnob
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: hobnob
+      - name: Check
+        run: cargo fmt --check && cargo clippy --all-targets -- -D warnings
+      - name: Logic tests
+        run: cargo test
+      - name: Build hobnob.exe
+        run: cargo build --release && cargo build --release --example plain_window
+      - name: Drag real windows
+        run: cargo test --release --test real_windows -- --ignored --test-threads 1
+        env:
+          PLAIN_WINDOW: target/release/examples/plain_window.exe
+          CHROME: C:\Program Files\Google\Chrome\Application\chrome.exe
+      - name: Keep hobnob.exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: hobnob-windows
+          path: |
+            hobnob/target/release/hobnob.exe

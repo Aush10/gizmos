@@ -1,0 +1,104 @@
+// Real windows and a real mouse for the tests.
+
+use std::process::{Child, Command};
+use std::time::{Duration, Instant};
+use windows::core::{BOOL, HSTRING};
+use windows::Win32::Foundation::{HWND, LPARAM, RECT};
+use windows::Win32::Graphics::Dwm::{DwmGetWindowAttribute, DWMWA_EXTENDED_FRAME_BOUNDS};
+use windows::Win32::UI::Input::KeyboardAndMouse::*;
+use windows::Win32::UI::WindowsAndMessaging::*;
+
+/// A program that is closed when the test ends, however it ends.
+pub struct Opened(Child);
+
+impl Drop for Opened {
+    fn drop(&mut self) {
+        let _ = self.0.kill();
+        let _ = self.0.wait();
+    }
+}
+
+pub fn open(command: &mut Command) -> Opened {
+    Opened(command.spawn().unwrap_or_else(|e| panic!("{command:?} didn't start: {e}")))
+}
+
+pub fn wait_for<T>(what: &str, mut look: impl FnMut() -> Option<T>) -> T {
+    let started = Instant::now();
+    loop {
+        if let Some(found) = look() {
+            return found;
+        }
+        assert!(started.elapsed() < Duration::from_secs(20), "waited too long for {what}");
+        pause(50);
+    }
+}
+
+pub fn pause(ms: u64) {
+    std::thread::sleep(Duration::from_millis(ms));
+}
+
+/// Waits for a visible window whose title is `title`, perhaps with the browser's name behind it.
+pub fn window(title: &str) -> HWND {
+    unsafe extern "system" fn check(window: HWND, search: LPARAM) -> BOOL {
+        let (title, found) = &mut *(search.0 as *mut (HSTRING, Option<HWND>));
+        let mut words = [0u16; 256];
+        let length = GetWindowTextW(window, &mut words) as usize;
+        if IsWindowVisible(window).as_bool() && words[..length].starts_with(title) {
+            *found = Some(window);
+        }
+        found.is_none().into()
+    }
+    wait_for(title, || {
+        let mut search = (HSTRING::from(title), None);
+        let _ = unsafe { EnumWindows(Some(check), LPARAM(&raw mut search as isize)) };
+        search.1
+    })
+}
+
+/// The edges a person sees.
+pub fn edges(window: HWND) -> RECT {
+    let mut rect = RECT::default();
+    let size = std::mem::size_of::<RECT>() as u32;
+    unsafe {
+        let asked = DwmGetWindowAttribute(window, DWMWA_EXTENDED_FRAME_BOUNDS, (&raw mut rect).cast(), size);
+        if asked.is_err() || rect.right == rect.left {
+            GetWindowRect(window, &mut rect).unwrap();
+        }
+    }
+    rect
+}
+
+pub fn is_minimized(window: HWND) -> bool {
+    unsafe { IsIconic(window) }.as_bool()
+}
+
+/// Drags a window by its title bar with the mouse. `midway` runs just before letting go.
+pub fn drag(window: HWND, across: i32, down: i32, midway: impl FnOnce()) {
+    const STEPS: i32 = 20;
+    let from = edges(window);
+    let (x, y) = (from.left + 120, from.top + 14);
+    move_mouse(x, y);
+    press(MOUSEEVENTF_LEFTDOWN);
+    for step in 1..=STEPS {
+        move_mouse(x + across * step / STEPS, y + down * step / STEPS);
+    }
+    pause(200);
+    midway();
+    press(MOUSEEVENTF_LEFTUP);
+    pause(700);
+}
+
+fn move_mouse(x: i32, y: i32) {
+    unsafe { SetCursorPos(x, y) }.expect("the mouse should move");
+    // Says the mouse moved, as a hand would.
+    press(MOUSEEVENTF_MOVE);
+    pause(15);
+}
+
+fn press(what: MOUSE_EVENT_FLAGS) {
+    let mouse = MOUSEINPUT { dwFlags: what, ..Default::default() };
+    let input = INPUT { r#type: INPUT_MOUSE, Anonymous: INPUT_0 { mi: mouse } };
+    let sent = unsafe { SendInput(&[input], std::mem::size_of::<INPUT>() as i32) };
+    assert_eq!(sent, 1, "Windows refused the mouse");
+    pause(15);
+}
