@@ -1,6 +1,6 @@
 """Types into a real PowerShell window and checks what comes back.
 
-Installs Doodad first, so run it only where that is fine: a CI machine, or with HOME set to a throwaway folder.
+Installs Doodad and saves blobs in Documents, so run it only where that is fine: a CI machine, or with HOME set to a throwaway folder.
 Needs: pip install pyte (and pywinpty on Windows). Usage: python prompt_test.py [path to pwsh]
 """
 import os, re, subprocess, sys, tempfile, time
@@ -10,7 +10,7 @@ import pyte
 PWSH = sys.argv[1] if len(sys.argv) > 1 else "pwsh"
 HERE = os.path.dirname(os.path.abspath(__file__))
 WINDOWS = os.name == "nt"
-os.environ["DOODAD_HOME"] = tempfile.mkdtemp(prefix="doodad-prompt-")
+os.environ.pop("DOODAD_HOME", None)  # use the real default folder, as a new user would
 WORK = tempfile.mkdtemp(prefix="doodad-work-")
 
 
