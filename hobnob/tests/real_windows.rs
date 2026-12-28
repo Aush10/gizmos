@@ -36,6 +36,7 @@ fn outline_shows() -> bool {
 #[ignore]
 fn gizmo_snaps_follows_and_comes_loose() {
     clear_the_desk();
+    show_contents_while_dragging(true);
     let _notes = open_window("notes.exe", "Notes", [60, 60, 420, 360]);
     let _gizmo = open_window("gizmo.exe", "Gizmo", [560, 380, 300, 220]);
     let (notes, gizmo) = (window("Notes"), window("Gizmo"));
@@ -81,6 +82,7 @@ fn thingamabob_in_chrome_snaps_and_gizmo_snaps_to_it() {
     let Ok(chrome) = std::env::var("CHROME") else { panic!("set CHROME to chrome.exe") };
     let profile = std::env::temp_dir().join("hobnob-chrome");
     clear_the_desk();
+    show_contents_while_dragging(true);
     let _notes = open_window("notes.exe", "Notes", [20, 60, 300, 320]);
     let _thingamabob = open(
         Command::new(chrome)
@@ -113,4 +115,22 @@ fn thingamabob_in_chrome_snaps_and_gizmo_snaps_to_it() {
     let (n, t, g) = (edges(notes), edges(thingamabob), edges(gizmo));
     assert_eq!((t.left, t.top), (n.right, n.top));
     assert_eq!((g.left, g.top), (t.right, t.top));
+}
+
+#[test]
+#[ignore]
+fn snaps_with_window_contents_hidden_while_dragging() {
+    clear_the_desk();
+    show_contents_while_dragging(false);
+    let _notes = open_window("notes.exe", "Notes", [60, 60, 420, 360]);
+    let _gizmo = open_window("gizmo.exe", "Gizmo", [560, 380, 300, 220]);
+    let (notes, gizmo) = (window("Notes"), window("Gizmo"));
+    let _hobnob = open_hobnob();
+    let (n, g) = (edges(notes), edges(gizmo));
+    drag(gizmo, n.right + 12 - g.left, n.top + 9 - g.top, || ());
+    let g = edges(gizmo);
+    assert_eq!((g.left, g.top), (n.right, n.top));
+    drag(notes, 70, 90, || ());
+    let (n, g) = (edges(notes), edges(gizmo));
+    assert_eq!((g.left, g.top), (n.right, n.top));
 }

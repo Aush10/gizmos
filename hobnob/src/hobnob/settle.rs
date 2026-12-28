@@ -9,8 +9,10 @@ const MOST_TRIES: u8 = 3;
 
 impl<D: Desktop> Hobnob<D> {
     pub(super) fn settle(&mut self) {
-        if self.drag.is_some() {
-            return;
+        match &self.drag {
+            Some(drag) if drag.ended => self.end_drag(drag.id),
+            Some(_) => return,
+            None => {}
         }
         let tools: Vec<WindowId> = self.links.all().iter().map(|l| l.tool).collect();
         for tool in tools {

@@ -67,6 +67,12 @@ pub fn clear_the_desk() {
     pause(700);
 }
 
+/// Windows' own setting "Show window contents while dragging".
+pub fn show_contents_while_dragging(on: bool) {
+    let how = SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS(0);
+    unsafe { SystemParametersInfoW(SPI_SETDRAGFULLWINDOWS, on.into(), None, how) }.expect("the setting should change");
+}
+
 /// Fails with a clear reason when something covers the spot the mouse is about to take hold of.
 fn check_nothing_covers(window: HWND, x: i32, y: i32) {
     let there = unsafe { GetAncestor(WindowFromPoint(POINT { x, y }), GA_ROOT) };
@@ -104,8 +110,6 @@ pub fn drag(window: HWND, across: i32, down: i32, midway: impl FnOnce()) {
         move_mouse(x + across * step / STEPS, y + down * step / STEPS);
     }
     pause(200);
-    let now = edges(window);
-    println!("dragged from {from:?} by {across},{down}: now {now:?}");
     midway();
     press(MOUSEEVENTF_LEFTUP);
     pause(700);

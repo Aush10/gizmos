@@ -12,6 +12,8 @@ pub(super) struct Drag {
     pub id: WindowId,
     start: Rect,
     resizing: bool,
+    /// Let go of, but Windows hasn't said where it ended up yet.
+    pub ended: bool,
     /// None for a window that isn't one of the tools: it can be snapped to, but never snaps itself.
     around: Option<Around>,
     snap: Option<Snap>,
@@ -28,7 +30,7 @@ impl<D: Desktop> Hobnob<D> {
     pub(super) fn start_drag(&mut self, id: WindowId) {
         let Some(look) = self.desktop.look(id) else { return };
         let around = (!self.paused && self.desktop.is_tool(id)).then(|| self.look_around(id));
-        self.drag = Some(Drag { id, start: look.rect, resizing: false, around, snap: None });
+        self.drag = Some(Drag { id, start: look.rect, resizing: false, ended: false, around, snap: None });
     }
 
     fn look_around(&self, id: WindowId) -> Around {
@@ -63,8 +65,15 @@ impl<D: Desktop> Hobnob<D> {
     pub(super) fn end_drag(&mut self, id: WindowId) {
         // The last move may not have been heard yet.
         self.dragged(id);
-        let Some(drag) = self.drag.take() else { return };
+        let Some(mut drag) = self.drag.take() else { return };
         self.desktop.outline(None);
+        // With "Show window contents while dragging" off, a window only jumps to its new place after the drag, and
+        // Windows can report the end first. So a window that hasn't moved gets until things are still.
+        if !drag.ended && self.desktop.look(id).is_some_and(|l| l.rect == drag.start) {
+            drag.ended = true;
+            self.drag = Some(drag);
+            return self.desktop.tell_me_when_still();
+        }
         if let Some(snap) = drag.snap {
             self.links.add(id, snap.anchor, snap.side, snap.offset);
             // Together from the start, even if the anchor was partly behind something.

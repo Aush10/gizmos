@@ -113,3 +113,24 @@ fn will_not_land_on_another_snapped_tool() {
     drag(&mut hobnob, THINGAMABOB, 1510, 310);
     assert_eq!(hobnob.links().of(THINGAMABOB).unwrap().anchor, GIZMO);
 }
+
+#[test]
+fn snaps_when_the_window_only_jumps_after_the_drag() {
+    // How Windows does it with "Show window contents while dragging" off.
+    let mut hobnob = desk();
+    hobnob.hear(Event::DragStarted(GIZMO));
+    hobnob.hear(Event::DragEnded(GIZMO));
+    change(&mut hobnob, GIZMO, Rect::at(1210, 300, 300, 200));
+    assert_eq!(rect(&hobnob, GIZMO).left, 1200);
+    assert!(hobnob.links().of(GIZMO).is_some());
+}
+
+#[test]
+fn a_click_long_before_a_move_is_not_a_drag() {
+    let mut hobnob = desk();
+    hobnob.hear(Event::DragStarted(GIZMO));
+    hobnob.hear(Event::DragEnded(GIZMO));
+    hobnob.hear(Event::Settled);
+    change(&mut hobnob, GIZMO, Rect::at(1210, 300, 300, 200));
+    assert_eq!(rect(&hobnob, GIZMO).left, 1210);
+}

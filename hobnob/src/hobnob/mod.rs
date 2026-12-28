@@ -87,7 +87,9 @@ impl<D: Desktop> Hobnob<D> {
     }
 
     fn window_moved(&mut self, id: WindowId) {
-        if self.drag.as_ref().is_some_and(|d| d.id == id) {
+        if self.drag.as_ref().is_some_and(|d| d.id == id && d.ended) {
+            self.end_drag(id);
+        } else if self.drag.as_ref().is_some_and(|d| d.id == id) {
             self.dragged(id);
         } else if self.links.of(id).is_none() {
             self.follow(id);
